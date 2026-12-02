@@ -1,0 +1,66 @@
+@import 'tailwindcss';
+
+/*
+ * Variables de estilo de la web.
+ *
+ * Paleta: REF/paleta-colores.jpg (códigos tal como aparecen en la imagen).
+ * Ambiente: acuarela suave y botánica (REF/cuadro*.jpg) e ilustración de línea verde (REF/ref-inv*.jpg).
+ *
+ * Tipografías: TIPOGRAFIA/1.jpg, 2.jpg y 3.jpg muestran Romie y Orpheus (serif de alto contraste)
+ * con Acumin, Proxima Nova e Inter (sans limpia). Romie, Orpheus, Acumin y Proxima Nova son de pago,
+ * así que se usan equivalentes libres:
+ *   --font-display  Cormorant Garamond  →  en lugar de Orpheus / Romie (títulos, nombres)
+ *   --font-sans     Inter               →  la misma de la referencia 2; reemplaza a Acumin / Proxima Nova
+ * Si compran las licencias, basta con cambiar estas dos variables.
+ *
+ * Contraste sobre crema: dark-green y dark-pink sirven para cualquier texto.
+ * medium-green y dark-blue solo para títulos grandes o adornos (contraste ~3:1).
+ */
+
+@theme {
+  --color-light-blue: #cfdde8;
+  --color-dark-blue: #7d909f;
+  --color-light-green: #adb778;
+  --color-yellow-green: #d2c156;
+  --color-medium-green: #7e8256;
+  --color-dark-green: #0d2b0f;
+  --color-cream: #fbf6e3;
+  --color-light-pink: #f0c6c0;
+  --color-dark-pink: #943f48;
+
+  --font-display: 'Cormorant Garamond', 'Cormorant', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Inter Variable', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+@layer base {
+  html {
+    scroll-padding-top: 4.5rem;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
+  body {
+    @apply bg-cream font-sans font-light text-dark-green antialiased;
+  }
+
+  ::selection {
+    @apply bg-light-pink text-dark-green;
+  }
+}
+
+@utility eyebrow {
+  @apply font-sans text-xs font-medium tracking-[0.3em] uppercase;
+}
+
+/*
+ * Funde los bordes de la ilustración con el fondo. Se usa junto a mix-blend-darken:
+ * el papel de la acuarela es apenas más claro que el crema, así que "darken" lo hace desaparecer
+ * y solo quedan los trazos.
+ */
+@utility fade-edges {
+  mask-image: radial-gradient(ellipse 58% 56% at 50% 50%, #000 70%, transparent 100%);
+}

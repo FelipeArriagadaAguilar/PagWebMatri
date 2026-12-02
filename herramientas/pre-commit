@@ -1,0 +1,23 @@
+#!/bin/sh
+# Bloquea commits con credenciales o planillas de invitados.
+# Instalar (una vez): cp herramientas/pre-commit .git/hooks/pre-commit
+
+files=$(git diff --cached --name-only --diff-filter=ACM | grep -v '^herramientas/pre-commit$')
+[ -z "$files" ] && exit 0
+
+bad_files=$(echo "$files" | grep -Ei '(\.env($|\.)|\.xlsx?$|\.csv$|\.ods$|\.pem$|\.key$|\.p12$|credentials.*\.json$|service-account.*\.json$|client_secret.*\.json$|\.clasprc\.json$|grupos_invitados\.json$)' | grep -v '\.env\.example$')
+if [ -n "$bad_files" ]; then
+  echo "✖ Commit bloqueado: estos archivos no deben subirse al repo:"
+  echo "$bad_files" | sed 's/^/   /'
+  exit 1
+fi
+
+pattern='(AIza[0-9A-Za-z_-]{35}|-----BEGIN [A-Z ]*PRIVATE KEY-----|"private_key"|"client_secret"|ghp_[0-9A-Za-z]{36}|github_pat_[0-9A-Za-z_]{40,}|sk-[A-Za-z0-9_-]{20,}|xox[baprs]-[0-9A-Za-z-]{10,}|(api[_-]?key|secret|password|token)[[:space:]]*[:=][[:space:]]*["'"'"'][^"'"'"']{12,})'
+hits=$(git diff --cached -U0 -- $files | grep '^+' | grep -Ein -- "$pattern")
+if [ -n "$hits" ]; then
+  echo "✖ Commit bloqueado: parece haber una clave o secreto en lo que vas a subir:"
+  echo "$hits" | head -20 | sed 's/^/   /'
+  echo "Si es un falso positivo: git commit --no-verify"
+  exit 1
+fi
+exit 0

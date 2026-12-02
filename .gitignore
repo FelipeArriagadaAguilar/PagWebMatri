@@ -1,0 +1,39 @@
+# ── Material de trabajo que NO se publica ──────────────────────────────
+# Referencias, partes de amigos y la Referencia 1 (tiene un backend/.env con credenciales).
+Referencia 1/
+Referencia 2/
+Casos Reales/
+Planilla ORganizacion/
+
+# ── Datos personales de invitados ──────────────────────────────────────
+# La lista real vive en Google Sheets. Nunca subir planillas ni exportaciones.
+herramientas/grupos_invitados.json
+*.xlsx
+*.xls
+*.csv
+*.ods
+
+# ── Credenciales y claves (por si alguna vez aparecen) ─────────────────
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+credentials*.json
+*service-account*.json
+*client_secret*.json
+token*.json
+# clasp (herramienta de Apps Script por consola): .clasprc.json guarda tokens de Google
+.clasprc.json
+.clasp.json
+
+# ── Web ────────────────────────────────────────────────────────────────
+web/node_modules/
+web/dist/
+
+# ── Locales / sistema ──────────────────────────────────────────────────
+.claude/settings.local.json
+~$*
+.DS_Store
+desktop.ini

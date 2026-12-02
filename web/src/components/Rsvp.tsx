@@ -1,0 +1,301 @@
+import { useState, type FormEvent } from 'react'
+import { wedding } from '../config/wedding.ts'
+import { enviarRespuesta, type Invitacion, type Respuesta } from '../rsvp/api.ts'
+import type { EstadoInvitacion } from '../rsvp/useInvitacion.ts'
+import { Section } from './Section.tsx'
+
+const card = 'mx-auto max-w-2xl rounded-3xl border border-medium-green/20 bg-white/50 px-6 py-10 sm:px-10'
+const primaryBtn =
+  'rounded-full bg-dark-green px-8 py-3 text-xs font-medium tracking-[0.2em] text-cream uppercase transition-colors hover:bg-medium-green disabled:cursor-wait disabled:opacity-60'
+const inputCls =
+  'w-full rounded-2xl border border-medium-green/30 bg-cream/70 px-4 py-3 text-base text-dark-green placeholder:text-dark-green/45 focus:border-dark-green focus:outline-none'
+
+interface RsvpProps {
+  state: EstadoInvitacion
+  onBuscar: (nombre: string) => void
+  onRespondida: (respuesta: Respuesta) => void
+}
+
+/** "Ustedes" solo cuando la invitación nombra a más de una persona; con acompañante sin nombre se le habla de tú. */
+export function esPlural(inv: Invitacion) {
+  return inv.personas.filter((p) => p.tipo === 'INVITADO').length > 1
+}
+
+export function Rsvp({ state, onBuscar, onRespondida }: RsvpProps) {
+  const plural = state.estado === 'lista' && esPlural(state.invitacion)
+  return (
+    <Section id="confirmar" eyebrow={`Antes del ${wedding.rsvp.fechaLimite}`} title={plural ? '¿Nos acompañan?' : '¿Nos acompañas?'}>
+      {state.estado === 'lista' ? (
+        <RsvpInvitacion key={state.invitacion.codigo} invitacion={state.invitacion} onRespondida={onRespondida} />
+      ) : (
+        <BuscarNombre state={state} onBuscar={onBuscar} />
+      )}
+    </Section>
+  )
+}
+
+/** Solo aparece si alguien abre la web sin su link personal. */
+function BuscarNombre({ state, onBuscar }: { state: EstadoInvitacion; onBuscar: (n: string) => void }) {
+  const [nombre, setNombre] = useState('')
+  const cargando = state.estado === 'cargando'
+
+  const submit = (e: FormEvent) => {
+    e.preventDefault()
+    if (nombre.trim()) onBuscar(nombre)
+  }
+
+  return (
+    <div className={`${card} text-center`}>
+      {cargando ? (
+        <p className="font-display text-2xl" role="status">
+          Buscando tu invitación…
+        </p>
+      ) : (
+        <>
+          <p className="font-display text-2xl leading-snug sm:text-3xl">Busca tu invitación</p>
+          <p className="mx-auto mt-4 max-w-md text-dark-green/80">
+            Escribe tu nombre y apellido para confirmar tu asistencia.
+          </p>
+          <form onSubmit={submit} className="mx-auto mt-8 flex max-w-md flex-col gap-3 sm:flex-row">
+            <label htmlFor="nombre-invitado" className="sr-only">
+              Nombre y apellido
+            </label>
+            <input
+              id="nombre-invitado"
+              value={nombre}
+              onChange={(e) => setNombre(e.target.value)}
+              placeholder="Ej: Camila Rojas"
+              autoComplete="name"
+              className={inputCls}
+            />
+            <button type="submit" className={primaryBtn}>
+              Buscar
+            </button>
+          </form>
+          {state.estado === 'error' && (
+            <p className="mt-5 text-sm text-dark-pink" role="alert">
+              {state.error}
+            </p>
+          )}
+          <p className="mt-6 text-xs text-dark-green/60">¿Problemas con tu link? {wedding.rsvp.contacto}.</p>
+        </>
+      )}
+    </div>
+  )
+}
+
+interface Fila {
+  nombre: string
+  asiste: boolean | null
+}
+
+function filasIniciales(inv: Invitacion): Fila[] {
+  return inv.personas.map((p, i) => {
+    const previa = inv.respuesta?.personas[i]
+    const nombre = p.tipo === 'ACOMPAÑANTE' ? (previa && previa.nombre !== p.nombre ? previa.nombre : '') : p.nombre
+    return { nombre, asiste: previa ? previa.asiste : null }
+  })
+}
+
+function RsvpInvitacion({ invitacion, onRespondida }: { invitacion: Invitacion; onRespondida: (r: Respuesta) => void }) {
+  const [editando, setEditando] = useState(!invitacion.respuesta)
+  const [filas, setFilas] = useState<Fila[]>(() => filasIniciales(invitacion))
+  const [dieta, setDieta] = useState(invitacion.respuesta?.dieta ?? '')
+  const [mensaje, setMensaje] = useState(invitacion.respuesta?.mensaje ?? '')
+  const [enviando, setEnviando] = useState(false)
+  const [error, setError] = useState('')
+  const plural = esPlural(invitacion)
+
+  if (invitacion.respuesta && !editando) {
+    return <Resumen respuesta={invitacion.respuesta} plural={plural} onEditar={() => setEditando(true)} />
+  }
+
+  const actualizar = (i: number, cambio: Partial<Fila>) =>
+    setFilas((fs) => fs.map((f, j) => (j === i ? { ...f, ...cambio } : f)))
+
+  const faltan = filas.filter((f) => f.asiste === null).length
+  const alguienAsiste = filas.some((f) => f.asiste)
+
+  const submit = async (e: FormEvent) => {
+    e.preventDefault()
+    if (faltan > 0) {
+      setError(faltan === 1 ? 'Falta indicar si asiste una persona.' : `Falta indicar si asisten ${faltan} personas.`)
+      return
+    }
+    setError('')
+    setEnviando(true)
+    try {
+      const respuesta = await enviarRespuesta({
+        code: invitacion.codigo,
+        personas: filas.map((f, i) => ({
+          nombre: invitacion.personas[i].tipo === 'ACOMPAÑANTE' ? f.nombre.trim() : invitacion.personas[i].nombre,
+          asiste: f.asiste === true,
+        })),
+        dieta: alguienAsiste ? dieta : '',
+        mensaje,
+      })
+      onRespondida(respuesta)
+      setEditando(false)
+    } catch (err) {
+      setError(
+        err instanceof Error && err.message
+          ? err.message
+          : `No pudimos enviar tu respuesta. Intenta de nuevo en un momento o ${wedding.rsvp.contacto.toLowerCase()}.`,
+      )
+    } finally {
+      setEnviando(false)
+    }
+  }
+
+  return (
+    <form onSubmit={submit} className={card} noValidate>
+      <p className="text-center text-dark-green/80">
+        {plural
+          ? 'Marquen quiénes podrán venir. Pueden cambiar su respuesta cuando quieran hasta la fecha límite.'
+          : 'Cuéntanos si podrás venir. Puedes cambiar tu respuesta cuando quieras hasta la fecha límite.'}
+      </p>
+
+      <ul className="mt-8 space-y-4">
+        {invitacion.personas.map((p, i) => {
+          const fila = filas[i]
+          const esAcomp = p.tipo === 'ACOMPAÑANTE'
+          return (
+            <li key={i} className="rounded-2xl border border-medium-green/20 bg-cream/60 px-4 py-4 sm:px-5">
+              <fieldset>
+                <legend className="font-display text-xl sm:text-2xl">{p.nombre}</legend>
+                <div className="mt-3 grid grid-cols-2 gap-2" role="radiogroup">
+                  <Opcion activa={fila.asiste === true} onClick={() => actualizar(i, { asiste: true })}>
+                    Asiste
+                  </Opcion>
+                  <Opcion activa={fila.asiste === false} onClick={() => actualizar(i, { asiste: false })} negativa>
+                    No podrá
+                  </Opcion>
+                </div>
+                {esAcomp && fila.asiste && (
+                  <div className="mt-3">
+                    <label htmlFor={`acomp-${i}`} className="text-sm text-dark-green/75">
+                      Nombre de tu acompañante (opcional)
+                    </label>
+                    <input
+                      id={`acomp-${i}`}
+                      value={fila.nombre}
+                      onChange={(e) => actualizar(i, { nombre: e.target.value })}
+                      maxLength={80}
+                      autoComplete="off"
+                      className={`${inputCls} mt-1`}
+                    />
+                  </div>
+                )}
+              </fieldset>
+            </li>
+          )
+        })}
+      </ul>
+
+      {alguienAsiste && (
+        <div className="mt-6">
+          <label htmlFor="dieta" className="text-sm font-medium">
+            ¿Alguna alergia o restricción alimentaria?
+          </label>
+          <input
+            id="dieta"
+            value={dieta}
+            onChange={(e) => setDieta(e.target.value)}
+            maxLength={300}
+            placeholder="Ej: vegetariana, celíaco, alergia al maní…"
+            className={`${inputCls} mt-1`}
+          />
+        </div>
+      )}
+
+      <div className="mt-6">
+        <label htmlFor="mensaje" className="text-sm font-medium">
+          Un mensaje para los novios (opcional)
+        </label>
+        <textarea
+          id="mensaje"
+          value={mensaje}
+          onChange={(e) => setMensaje(e.target.value)}
+          maxLength={1000}
+          rows={3}
+          className={`${inputCls} mt-1 resize-y`}
+        />
+      </div>
+
+      {error && (
+        <p className="mt-5 text-center text-sm text-dark-pink" role="alert">
+          {error}
+        </p>
+      )}
+
+      <div className="mt-8 flex flex-col items-center gap-3">
+        <button type="submit" disabled={enviando} className={primaryBtn}>
+          {enviando ? 'Enviando…' : invitacion.respuesta ? 'Guardar cambios' : 'Enviar respuesta'}
+        </button>
+        {invitacion.respuesta && (
+          <button type="button" onClick={() => setEditando(false)} className="text-sm underline underline-offset-4">
+            Cancelar
+          </button>
+        )}
+      </div>
+    </form>
+  )
+}
+
+function Opcion({
+  activa,
+  negativa = false,
+  onClick,
+  children,
+}: {
+  activa: boolean
+  negativa?: boolean
+  onClick: () => void
+  children: string
+}) {
+  const on = negativa ? 'border-dark-pink bg-dark-pink text-cream' : 'border-dark-green bg-dark-green text-cream'
+  return (
+    <button
+      type="button"
+      role="radio"
+      aria-checked={activa}
+      onClick={onClick}
+      className={`rounded-full border px-4 py-2.5 text-sm font-medium transition-colors ${
+        activa ? on : 'border-medium-green/35 bg-white/60 hover:border-dark-green'
+      }`}
+    >
+      {children}
+    </button>
+  )
+}
+
+function Resumen({ respuesta, plural, onEditar }: { respuesta: Respuesta; plural: boolean; onEditar: () => void }) {
+  const asisten = respuesta.personas.filter((p) => p.asiste)
+  const titulo = asisten.length === 0 ? '¡Gracias por avisarnos!' : '¡Qué alegría! Nos vemos pronto'
+  return (
+    <div className={`${card} text-center`} role="status">
+      <p className="font-display text-3xl sm:text-4xl">{titulo}</p>
+      <p className="mt-3 text-sm text-dark-green/70">Respuesta recibida el {respuesta.fecha}</p>
+      <ul className="mx-auto mt-8 max-w-sm space-y-2 text-left">
+        {respuesta.personas.map((p, i) => (
+          <li key={i} className="flex items-center justify-between gap-4 border-b border-medium-green/15 pb-2">
+            <span className="font-display text-xl">{p.nombre}</span>
+            <span className={`text-sm font-medium ${p.asiste ? 'text-dark-green' : 'text-dark-pink'}`}>
+              {p.asiste ? 'Asiste' : 'No podrá'}
+            </span>
+          </li>
+        ))}
+      </ul>
+      {respuesta.dieta && <p className="mt-5 text-sm text-dark-green/80">Alimentación: {respuesta.dieta}</p>}
+      {asisten.length === 0 && (
+        <p className="mx-auto mt-6 max-w-md text-dark-green/80">
+          {plural ? 'Los vamos a extrañar.' : 'Te vamos a extrañar.'} Si cambian los planes, puedes actualizar tu
+          respuesta aquí mismo.
+        </p>
+      )}
+      <button type="button" onClick={onEditar} className="mt-8 text-sm underline underline-offset-4">
+        Cambiar respuesta
+      </button>
+    </div>
+  )
+}
