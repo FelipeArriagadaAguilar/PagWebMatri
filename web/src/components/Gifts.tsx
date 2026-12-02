@@ -1,10 +1,10 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import QRCode from 'qrcode'
 import { wedding, type BankTransfer } from '../config/wedding.ts'
 import { Section } from './Section.tsx'
 
-function TransferCard({ data }: { data: BankTransfer }) {
-  const [copied, setCopied] = useState(false)
-  const rows: [string, string][] = [
+function filasTransferencia(data: BankTransfer): [string, string][] {
+  return [
     ['Titular', data.titular],
     ['RUT', data.rut],
     ['Banco', data.banco],
@@ -12,10 +12,37 @@ function TransferCard({ data }: { data: BankTransfer }) {
     ['N° de cuenta', data.numeroCuenta],
     ['Email', data.email],
   ]
+}
+
+/** QR con los datos de la transferencia, en verde oscuro sobre fondo transparente (paleta de la web). */
+function useQr(texto: string) {
+  const [src, setSrc] = useState<string | null>(null)
+  useEffect(() => {
+    let vigente = true
+    QRCode.toDataURL(texto, {
+      width: 480,
+      margin: 1,
+      errorCorrectionLevel: 'M',
+      color: { dark: '#0d2b0fff', light: '#00000000' },
+    })
+      .then((url) => vigente && setSrc(url))
+      .catch(() => vigente && setSrc(null))
+    return () => {
+      vigente = false
+    }
+  }, [texto])
+  return src
+}
+
+function TransferCard({ data }: { data: BankTransfer }) {
+  const [copied, setCopied] = useState(false)
+  const rows = filasTransferencia(data)
+  const texto = rows.map(([k, v]) => `${k}: ${v}`).join('\n')
+  const qr = useQr(texto)
 
   const copy = async () => {
     try {
-      await navigator.clipboard.writeText(rows.map(([k, v]) => `${k}: ${v}`).join('\n'))
+      await navigator.clipboard.writeText(texto)
       setCopied(true)
       window.setTimeout(() => setCopied(false), 2500)
     } catch {
@@ -34,6 +61,7 @@ function TransferCard({ data }: { data: BankTransfer }) {
           </div>
         ))}
       </dl>
+
       <button
         type="button"
         onClick={copy}
@@ -41,6 +69,16 @@ function TransferCard({ data }: { data: BankTransfer }) {
       >
         {copied ? '¡Datos copiados!' : 'Copiar datos'}
       </button>
+
+      {qr && (
+        <div className="mt-6 hidden items-center gap-5 rounded-2xl border border-medium-green/15 bg-cream/70 p-4 sm:flex">
+          <img src={qr} alt="Código QR con los datos de la transferencia" className="h-28 w-28 shrink-0" />
+          <p className="text-sm leading-relaxed text-dark-green/80">
+            ¿Estás en el computador? Escanea este código con la cámara de tu celular y tendrás los datos listos para
+            pegar en la app de tu banco.
+          </p>
+        </div>
+      )}
     </div>
   )
 }
@@ -64,7 +102,6 @@ export function Gifts() {
           <p className="font-display text-2xl leading-snug sm:text-3xl">{mensaje}</p>
 
           <div className="mt-10 space-y-6">
-            {transferencia && <TransferCard data={transferencia} />}
             {listaUrl && (
               <a
                 href={listaUrl}
@@ -75,6 +112,7 @@ export function Gifts() {
                 Ver lista de regalos
               </a>
             )}
+            {transferencia && <TransferCard data={transferencia} />}
             {!hasOptions && (
               <p className="rounded-3xl border border-dashed border-medium-green/40 px-6 py-8 text-dark-green/75">
                 Muy pronto compartiremos aquí los datos para regalos.

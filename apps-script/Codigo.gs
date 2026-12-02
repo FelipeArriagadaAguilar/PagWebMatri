@@ -31,6 +31,8 @@ function onOpen() {
   SpreadsheetApp.getUi()
     .createMenu('Matrimonio')
     .addItem('Actualizar invitaciones desde LISTA', 'actualizarDesdeLista')
+    .addSeparator()
+    .addItem('Borrar respuestas de una invitación (pruebas)', 'borrarRespuestasMenu')
     .addToUi();
 }
 
@@ -337,6 +339,46 @@ function prepararLista() {
   if (filas.length) hoja.getRange(2, 1, filas.length, COLUMNAS_LISTA.length).setValues(filas);
   hoja.autoResizeColumns(1, COLUMNAS_LISTA.length);
   Logger.log('LISTA creada con ' + filas.length + ' personas.');
+}
+
+/** Menú: pide un CODIGO y borra sus respuestas (para limpiar pruebas). */
+function borrarRespuestasMenu() {
+  var ui = SpreadsheetApp.getUi();
+  var r = ui.prompt('Borrar respuestas', 'Escribe el CODIGO de la invitación (columna A de INVITACIONES):', ui.ButtonSet.OK_CANCEL);
+  if (r.getSelectedButton() !== ui.Button.OK) return;
+  var code = normalizarCodigo(r.getResponseText());
+  if (!code) return;
+  if (ui.alert('¿Borrar todas las respuestas de ' + code + '? No se puede deshacer.', ui.ButtonSet.YES_NO) !== ui.Button.YES) return;
+  ui.alert(borrarRespuestas(code) + ' fila(s) borrada(s). La invitación ' + code + ' quedó SIN RESPUESTA.');
+}
+
+/** Borra las filas de RESPUESTAS de un código y deja su invitación como SIN RESPUESTA. */
+function borrarRespuestas(code) {
+  var lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    var rs = leerHoja(HOJA_RESPUESTAS);
+    var borradas = 0;
+    for (var r = rs.datos.length - 1; r >= 1; r--) {
+      if (normalizarCodigo(rs.datos[r][rs.enc['CODIGO']]) === code) {
+        rs.hoja.deleteRow(r + 1);
+        borradas++;
+      }
+    }
+    var inv = buscarInvitacionFila(code);
+    if (inv) actualizarInvitacion(inv, { 'ESTADO': 'SIN RESPUESTA', 'ASISTEN': 0, 'NO ASISTEN': 0, 'ÚLTIMA RESPUESTA': '' });
+    return borradas;
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function buscarInvitacionFila(code) {
+  var t = leerHoja(HOJA_INVITACIONES);
+  for (var r = 1; r < t.datos.length; r++) {
+    if (normalizarCodigo(t.datos[r][t.enc['CODIGO']]) === code) return r + 1;
+  }
+  return null;
 }
 
 /** Deja en CONFIG la dirección pública de la web (de ahí salen los links de INVITACIONES). */

@@ -183,17 +183,17 @@ export const wedding: WeddingConfig = {
   regalos: {
     // Mismo espíritu que el texto de la lista en invitalo.cl.
     mensaje:
-      'Lo más importante para nosotros es que nos acompañen. Si además quieren regalarnos algo, estamos soñando con nuestra luna de miel en Japón.',
+      'Lo más importante para nosotros es que nos acompañen. Si además quieren regalarnos algo, estamos soñando con nuestra luna de miel en Japón: pueden aportar con una transferencia.',
     listaUrl: null, // PENDIENTE: link público de la lista en invitalo.cl (aparece al publicarla)
-    transferencia: null, // PENDIENTE: datos bancarios. Ejemplo:
-    // transferencia: {
-    //   titular: 'Nombre Apellido',
-    //   rut: '12.345.678-9',
-    //   banco: 'Banco',
-    //   tipoCuenta: 'Cuenta corriente',
-    //   numeroCuenta: '000000000',
-    //   email: 'correo@ejemplo.com',
-    // },
+    // Publicado a propósito en la web para recibir transferencias.
+    transferencia: {
+      titular: 'Felipe Arriagada',
+      rut: '19.113.194-0',
+      banco: 'Banco de Chile',
+      tipoCuenta: 'Cuenta corriente',
+      numeroCuenta: '00-405-06675-09',
+      email: 'felipe.arriagada.28@gmail.com',
+    },
   },
 
   // Desde DRESS CODE.docx.
