@@ -34,6 +34,41 @@ function useQr(texto: string) {
   return src
 }
 
+function Opcion({ numero, titulo }: { numero: number; titulo: string }) {
+  return (
+    <p className="eyebrow text-dark-pink">
+      Opción {numero} · {titulo}
+    </p>
+  )
+}
+
+/** Opción 1: la lista de experiencias en invitalo.cl. Sin link todavía, avisa que viene pronto. */
+function ListaCard({ url }: { url: string | null }) {
+  return (
+    <div className="rounded-3xl border border-medium-green/20 bg-white/40 px-6 py-8 text-left sm:px-8">
+      <Opcion numero={1} titulo="Lista de regalos" />
+      <p className="mt-4 leading-relaxed text-dark-green/85">
+        Armamos una lista de experiencias para nuestro viaje: ramen en Tokio, un ryokan en Hakone, el tren bala y
+        más. Elige la que más te guste y aporta en línea.
+      </p>
+      {url ? (
+        <a
+          href={url}
+          target="_blank"
+          rel="noreferrer"
+          className="mt-6 block w-full rounded-full bg-dark-green px-6 py-3 text-center text-xs font-medium tracking-[0.2em] text-cream uppercase transition-colors hover:bg-medium-green"
+        >
+          Ver lista de regalos
+        </a>
+      ) : (
+        <p className="mt-6 rounded-full border border-dashed border-medium-green/40 px-6 py-3 text-center text-xs font-medium tracking-[0.2em] text-dark-green/60 uppercase">
+          Muy pronto
+        </p>
+      )}
+    </div>
+  )
+}
+
 function TransferCard({ data }: { data: BankTransfer }) {
   const [copied, setCopied] = useState(false)
   const rows = filasTransferencia(data)
@@ -52,7 +87,8 @@ function TransferCard({ data }: { data: BankTransfer }) {
 
   return (
     <div className="rounded-3xl border border-medium-green/20 bg-white/40 px-6 py-8 text-left sm:px-8">
-      <p className="eyebrow text-dark-pink">Transferencia</p>
+      <Opcion numero={2} titulo="Transferencia" />
+      <p className="mt-4 leading-relaxed text-dark-green/85">Si prefieres, también puedes transferirnos directamente.</p>
       <dl className="mt-5 space-y-3">
         {rows.map(([label, value]) => (
           <div key={label} className="flex flex-wrap justify-between gap-x-4 border-b border-medium-green/15 pb-2">
@@ -86,38 +122,22 @@ function TransferCard({ data }: { data: BankTransfer }) {
 export function Gifts() {
   const { mensaje, listaUrl, transferencia } = wedding.regalos
   const photo = wedding.imagenes.conPerrito
-  const hasOptions = Boolean(listaUrl || transferencia)
-
   return (
     <Section id="regalos" eyebrow="Con cariño" title="Lista de regalos">
-      <div className="grid items-center gap-12 md:grid-cols-[1fr_1.1fr] md:gap-16">
+      <div className="grid items-start gap-12 md:grid-cols-[1fr_1.1fr] md:gap-16">
         <img
           src={photo.src}
           alt={photo.alt}
           loading="lazy"
-          className="mx-auto aspect-[4/5] w-full max-w-xs rounded-b-full object-cover object-[45%_50%] md:order-2 md:max-w-sm"
+          className="mx-auto aspect-[4/5] w-full max-w-xs rounded-b-full object-cover object-[45%_50%] md:sticky md:top-24 md:order-2 md:max-w-sm"
         />
 
         <div className="mx-auto max-w-md text-center md:order-1">
           <p className="font-display text-2xl leading-snug sm:text-3xl">{mensaje}</p>
 
           <div className="mt-10 space-y-6">
-            {listaUrl && (
-              <a
-                href={listaUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-block rounded-full border border-dark-green px-8 py-3 text-xs font-medium tracking-[0.2em] uppercase transition-colors hover:bg-dark-green hover:text-cream"
-              >
-                Ver lista de regalos
-              </a>
-            )}
+            <ListaCard url={listaUrl} />
             {transferencia && <TransferCard data={transferencia} />}
-            {!hasOptions && (
-              <p className="rounded-3xl border border-dashed border-medium-green/40 px-6 py-8 text-dark-green/75">
-                Muy pronto compartiremos aquí los datos para regalos.
-              </p>
-            )}
           </div>
         </div>
       </div>

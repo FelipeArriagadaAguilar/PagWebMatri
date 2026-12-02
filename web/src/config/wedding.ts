@@ -183,7 +183,7 @@ export const wedding: WeddingConfig = {
   regalos: {
     // Mismo espíritu que el texto de la lista en invitalo.cl.
     mensaje:
-      'Lo más importante para nosotros es que nos acompañen. Si además quieren regalarnos algo, estamos soñando con nuestra luna de miel en Japón: pueden aportar con una transferencia.',
+      'Lo más importante para nosotros es que nos acompañen. Si además quieren regalarnos algo, estamos soñando con nuestra luna de miel en Japón.',
     listaUrl: null, // PENDIENTE: link público de la lista en invitalo.cl (aparece al publicarla)
     // Publicado a propósito en la web para recibir transferencias.
     transferencia: {
