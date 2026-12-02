@@ -339,6 +339,12 @@ function prepararLista() {
   Logger.log('LISTA creada con ' + filas.length + ' personas.');
 }
 
+/** Deja en CONFIG la dirección pública de la web (de ahí salen los links de INVITACIONES). */
+function configurarLinkWeb() {
+  SpreadsheetApp.getActive().getSheetByName('CONFIG').getRange('B2')
+    .setValue('https://felipearriagadaaguilar.github.io/PagWebMatri/');
+}
+
 /** Reescribe la hoja LEEME con las instrucciones vigentes. */
 function escribirLeeme() {
   var ss = SpreadsheetApp.getActive();
