@@ -64,7 +64,7 @@ function BuscarNombre({ state, onBuscar }: { state: EstadoInvitacion; onBuscar: 
               id="nombre-invitado"
               value={nombre}
               onChange={(e) => setNombre(e.target.value)}
-              placeholder="Ej: Camila Rojas"
+              placeholder="Ej: Antonia Fuentes"
               autoComplete="name"
               className={inputCls}
             />

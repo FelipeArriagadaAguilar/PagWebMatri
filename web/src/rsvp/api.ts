@@ -87,11 +87,11 @@ const demo = (() => {
   const invitaciones: Record<string, Omit<Invitacion, 'respuesta'>> = {
     DEMO: {
       codigo: 'DEMO',
-      saludo: 'Camila',
+      saludo: 'Antonia',
       cupos: 2,
       personas: [
-        { nombre: 'Camila Rojas', tipo: 'INVITADO' },
-        { nombre: 'Acompañante de Camila', tipo: 'ACOMPAÑANTE' },
+        { nombre: 'Antonia Fuentes', tipo: 'INVITADO' },
+        { nombre: 'Acompañante de Antonia', tipo: 'ACOMPAÑANTE' },
       ],
     },
     DEMOFAM: {
@@ -129,7 +129,7 @@ const demo = (() => {
       const code = Object.keys(invitaciones).find((k) =>
         invitaciones[k].personas.some((p) => p.tipo === 'INVITADO' && p.nombre.toLowerCase() === buscado),
       )
-      if (!code) throw new Error('No encontramos ese nombre. (Demo: prueba "Camila Rojas" o "Tomás Fuentes").')
+      if (!code) throw new Error('No encontramos ese nombre. (Demo: prueba "Antonia Fuentes" o "Tomás Fuentes").')
       return this.obtener(code)
     },
     async enviar(envio: EnvioRespuesta): Promise<Respuesta> {

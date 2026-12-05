@@ -13,7 +13,7 @@
  * "Ejecutar como: Yo" y "Quién tiene acceso: Cualquier usuario".
  *
  *   GET  ?code=ABC123   -> datos de esa invitación + su última respuesta
- *   GET  ?nombre=Camila%20Rojas -> lo mismo, buscando por nombre y apellido
+ *   GET  ?nombre=Antonia%20Fuentes -> lo mismo, buscando por nombre y apellido
  *   POST {code, personas:[{nombre, asiste}], dieta, mensaje}  (Content-Type text/plain)
  *
  * Las columnas se buscan por nombre de encabezado: se pueden mover sin romper nada,
