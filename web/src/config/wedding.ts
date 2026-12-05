@@ -166,7 +166,7 @@ export const wedding: WeddingConfig = {
   regalos: {
     intro: '¡Tu cariño es nuestro mejor regalo! Si deseas hacernos un regalo, hemos dispuesto dos alternativas:',
     gracias: '¡Muchas gracias por acompañarnos y ser parte de este momento tan especial!',
-    listaUrl: null, // PENDIENTE: link público de la lista en invitalo.cl (aparece al publicarla)
+    listaUrl: 'https://invitalo.cl/regalos/8WDRY3GB',
     // Publicado a propósito en la web para recibir transferencias.
     transferencia: {
       titular: 'Felipe Arriagada',
