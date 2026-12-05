@@ -422,7 +422,11 @@ function borrarRespuestas(code) {
       }
     }
     var inv = buscarInvitacionFila(code);
-    if (inv) actualizarInvitacion(inv, { 'ESTADO': 'SIN RESPUESTA', 'ASISTEN': 0, 'NO ASISTEN': 0, 'ÚLTIMA RESPUESTA': '' });
+    if (inv) {
+      var limpio = { 'ESTADO': 'SIN RESPUESTA', 'ASISTEN': 0, 'NO ASISTEN': 0, 'ÚLTIMA RESPUESTA': '' };
+      limpio[COL_RESTRICCIONES] = '';
+      actualizarInvitacion(inv, limpio);
+    }
     return borradas;
   } finally {
     lock.releaseLock();
