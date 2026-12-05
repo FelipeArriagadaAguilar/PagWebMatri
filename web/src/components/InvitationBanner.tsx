@@ -1,5 +1,5 @@
 import { wedding } from '../config/wedding.ts'
-import type { Invitacion } from '../rsvp/api.ts'
+import { esDemo, type Invitacion } from '../rsvp/api.ts'
 
 /** Saludo personal que aparece bajo la portada cuando se abre la web con un link de invitación. */
 export function InvitationBanner({ invitacion }: { invitacion: Invitacion }) {
@@ -15,6 +15,11 @@ export function InvitationBanner({ invitacion }: { invitacion: Invitacion }) {
   return (
     <section aria-label="Tu invitación" className="px-4 pb-16 sm:px-6">
       <div className="mx-auto max-w-2xl rounded-3xl border border-medium-green/25 bg-white/50 px-6 py-10 text-center shadow-[0_1px_0_rgba(13,43,15,0.04)] sm:px-12">
+        {esDemo(invitacion.codigo) && (
+          <p className="mx-auto mb-5 w-fit rounded-full bg-light-pink/60 px-4 py-1 text-xs text-dark-pink">
+            Invitación de ejemplo · las respuestas no se guardan
+          </p>
+        )}
         <p className="eyebrow text-dark-pink">Invitación personal</p>
         <h2 className="mt-4 font-display text-4xl leading-tight sm:text-5xl">
           Hola, {invitacion.saludo}

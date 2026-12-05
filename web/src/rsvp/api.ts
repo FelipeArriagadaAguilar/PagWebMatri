@@ -31,13 +31,18 @@ export interface EnvioRespuesta {
 
 type ApiResult<T> = ({ ok: true } & T) | { ok: false; error: string }
 
+/** Links de ejemplo (?i=DEMO, ?i=DEMOFAM, ?i=DEMOSOLO): se ven como una invitación real pero no tocan la planilla. */
+export function esDemo(code: string) {
+  return /^DEMO/.test(code)
+}
+
 export function normalizarCodigo(code: string) {
   return code.trim().toUpperCase().replace(/[^A-Z0-9]/g, '')
 }
 
 export async function obtenerInvitacion(code: string): Promise<Invitacion> {
   const { apiUrl } = wedding.rsvp
-  if (!apiUrl) return demo.obtener(code)
+  if (!apiUrl || esDemo(code)) return demo.obtener(code)
 
   const res = await fetch(`${apiUrl}?code=${encodeURIComponent(code)}`)
   const data = (await res.json()) as ApiResult<Invitacion>
@@ -58,7 +63,7 @@ export async function buscarInvitacionPorNombre(nombre: string): Promise<Invitac
 
 export async function enviarRespuesta(envio: EnvioRespuesta): Promise<Respuesta> {
   const { apiUrl } = wedding.rsvp
-  if (!apiUrl) return demo.enviar(envio)
+  if (!apiUrl || esDemo(envio.code)) return demo.enviar(envio)
 
   // text/plain evita la consulta previa de CORS, que Apps Script no responde.
   const res = await fetch(apiUrl, {
