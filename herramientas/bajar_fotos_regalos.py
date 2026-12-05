@@ -43,7 +43,22 @@ FOTOS = {
     'USJ': ('Universal Studios Japan', 1, 8, 0),
     'Nara': ('Nara deer Todaiji', 1, 8, 0),
     'JRPass': ('Kyoto Station Shinkansen platform', 2, 8, 0),
+    'Himeji': ('Himeji Castle', 2, 30, 1200),
+    'Kenrokuen': ('Kenrokuen garden', 2, 30, 1200),
+    'Machiya': ('Kyoto machiya', 2, 30, 1200),
 }
+
+
+def abrir(url):
+    """GET con reintentos: Commons responde 429 si se le consulta muy seguido."""
+    for intento in range(5):
+        try:
+            return urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=30)
+        except urllib.error.HTTPError as e:
+            if e.code != 429:
+                raise
+            time.sleep(10 * (intento + 1))
+    raise RuntimeError(f'Commons sigue respondiendo 429: {url}')
 
 
 def candidatos(query, limit, min_width):
@@ -53,7 +68,7 @@ def candidatos(query, limit, min_width):
         'iiprop': 'url|size|mime', 'iiurlwidth': 640,
     }
     url = 'https://commons.wikimedia.org/w/api.php?' + urllib.parse.urlencode(params)
-    with urllib.request.urlopen(urllib.request.Request(url, headers=UA)) as r:
+    with abrir(url) as r:
         data = json.load(r)
     pages = sorted(data.get('query', {}).get('pages', {}).values(), key=lambda p: p['index'])
     return [p for p in pages if p.get('imageinfo')
@@ -65,14 +80,22 @@ def candidatos(query, limit, min_width):
 def main(out):
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
+    previos = {}
+    archivo_creditos = out / 'creditos.txt'
+    if archivo_creditos.exists():
+        for linea in archivo_creditos.read_text(encoding='utf-8').splitlines():
+            previos[linea.split('\t', 1)[0]] = linea
     creditos = []
     for clave, (q, idx, limit, min_width) in FOTOS.items():
+        if (out / f'{clave}.jpg').exists() and clave in previos:
+            creditos.append(previos[clave])
+            continue
         c = candidatos(q, limit, min_width)[idx]
         info = c['imageinfo'][0]
         destino = out / f'{clave}.jpg'
         if not destino.exists():
             time.sleep(2)
-            with urllib.request.urlopen(urllib.request.Request(info['thumburl'], headers=UA)) as r:
+            with abrir(info['thumburl']) as r:
                 destino.write_bytes(r.read())
         creditos.append(f'{clave}\t{c["title"]}\t{info["descriptionurl"]}')
         time.sleep(2)

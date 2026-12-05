@@ -4,23 +4,14 @@
  * Todo el contenido visible de la web sale de este archivo.
  * Para cambiar un texto, una hora o un dato, edítalo aquí; no hace falta tocar los componentes.
  *
- * Origen de cada dato:
- *   - Nombres y cronograma ........ CRONOGRAMA/CRONOGRAMA.xlsx
- *   - Dress code e invitación ..... TIPOGRAFIA/DRESS CODE.docx
- *   - Fecha ....................... confirmada por los novios (06.03.2027)
- *   - Hora ........................ "Citación de invitados" del cronograma (18:00)
- *   - Fotos ....................... FOTOS/ y REF/foto-animada.png, copiadas a public/images/
- *
- * Los campos en `null` siguen pendientes. Mientras lo estén, la web muestra "Por confirmar"
- * y, solo en modo desarrollo (`npm run dev`), aparece un aviso con la lista de pendientes.
- * Los textos marcados como BORRADOR no venían en los insumos: son propuestas para revisar.
+ * Origen: el parte "Josefina y Felipe.pdf" (diseño de Jose): lugar, cronograma, vestimenta,
+ * regalos e "Importante". Las pinturas de cada sección salen de ese mismo parte (public/images/).
  */
 
 export interface ScheduleItem {
   /** Hora en formato 24 h, por ejemplo "18:30". */
   hora: string
   titulo: string
-  detalle?: string
 }
 
 export interface BankTransfer {
@@ -43,7 +34,7 @@ export interface WeddingConfig {
     url: string
   }
   rsvp: {
-    /** URL de la aplicación web de Apps Script (termina en /exec). null = confirmaciones aún no conectadas. */
+    /** URL de la aplicación web de Apps Script (termina en /exec). null = confirmaciones en modo demo. */
     apiUrl: string | null
     /** Texto de la fecha límite, tal como se muestra. */
     fechaLimite: string
@@ -55,53 +46,59 @@ export interface WeddingConfig {
     novio: string
   }
   fecha: {
-    /** Fecha y hora de inicio con zona horaria explícita. Alimenta la cuenta regresiva. */
+    /** Fecha y hora de la citación, con zona horaria explícita. Alimenta la cuenta regresiva. */
     iso: string
-    /** Zona horaria usada para mostrar la fecha, aunque el invitado esté en otro país. */
     zonaHoraria: string
   }
   lugar: {
-    nombre: string | null
-    direccion: string | null
-    comuna: string | null
-    /** Link de Google Maps o Waze para el botón "Cómo llegar". */
-    mapsUrl: string | null
-    nota: string | null
-  }
-  sinNinos: {
-    titulo: string
-    texto: string
+    nombre: string
+    direccion: string
+    comuna: string
+    /** Link de Google Maps para el botón "Cómo llegar". */
+    mapsUrl: string
   }
   cronograma: ScheduleItem[]
-  dressCode: {
-    estilo: string
+  vestimenta: {
     intro: string
-    grupos: { titulo: string; texto: string; destacado: string }[]
-    abrigo: string
+    mujeres: string
+    hombres: string
     cierre: string
   }
+  importante: {
+    intro: string
+    adultos: { titulo: string; texto: string }
+    acompanante: { titulo: string; texto: string }
+    estacionamiento: string
+  }
   regalos: {
-    mensaje: string
-    /** Link a una lista de novios en una tienda, si la hay. */
+    intro: string
+    gracias: string
+    /** Link público de la lista en invitalo.cl. null = todavía no publicada ("Muy pronto"). */
     listaUrl: string | null
     transferencia: BankTransfer | null
   }
-  /** Textos de invitación personal (para una futura invitación por invitado). Aún no se muestran. */
+  /** Textos de la invitación personal (cuando la web se abre con un link de invitado). */
   invitacion: {
     sinAcompanante: string
     conAcompanante: string
   }
   imagenes: {
     ilustracion: Photo
-    cascada: Photo
-    conPerrito: Photo
-    mirador: Photo
-    lagoVolcan: Photo
+    lugar: Photo
+    cronograma: Photo
+    vestimentaFondo: Photo
+    vestimentaNovia: Photo
+    vestimentaNovio: Photo
+    vestimentaFlores: Photo
+    regalos: Photo
+    importante: Photo
+    cierre: Photo
   }
 }
 
 /** Prefijo de las rutas públicas ("/" en local, "/PagWebMatri/" en GitHub Pages). */
 const BASE: string = (import.meta as { env?: { BASE_URL?: string } }).env?.BASE_URL ?? '/'
+const img = (archivo: string, alt: string): Photo => ({ src: `${BASE}images/${archivo}`, alt })
 
 export const wedding: WeddingConfig = {
   sitio: {
@@ -112,78 +109,63 @@ export const wedding: WeddingConfig = {
     // URL pública por diseño (no es un secreto): ver apps-script/LEEME.md.
     apiUrl:
       'https://script.google.com/macros/s/AKfycbzeoHhVsstgB606n6vnjLD60J0b-3RA0BOJDgMlvm6GgDZn34tTh_bJ3Fs-BjWETwGs/exec',
-    fechaLimite: '31 de enero de 2027',
+    fechaLimite: '12 de febrero de 2027',
     contacto: 'Escríbenos por WhatsApp a Jose o Feli',
   },
 
   pareja: {
-    novia: 'Jose',
+    novia: 'Josefina',
     novio: 'Felipe',
   },
 
   fecha: {
-    // Sábado 6 de marzo de 2027, 18:00. En marzo Chile está en horario de verano (UTC-3).
-    iso: '2027-03-06T18:00:00-03:00',
+    // Sábado 6 de marzo de 2027, citación 17:30. En marzo Chile está en horario de verano (UTC-3).
+    iso: '2027-03-06T17:30:00-03:00',
     zonaHoraria: 'America/Santiago',
   },
 
-  // Desde la planilla (CONFIG) y catamapueventos.cl.
   lugar: {
-    nombre: 'Catamapu Eventos',
-    direccion: 'Paradero 24 ½ Lonquén Sur',
-    comuna: 'Calera de Tango',
-    mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Catamapu+Eventos+Calera+de+Tango',
-    nota: 'El lugar cuenta con estacionamiento.',
+    nombre: 'Catamapu Centro de Eventos',
+    direccion: 'Av. Lonquén Sur 18960',
+    comuna: 'Talagante, Región Metropolitana',
+    mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Catamapu+Centro+de+Eventos+Av.+Lonqu%C3%A9n+Sur+18960+Talagante',
   },
 
-  // BORRADOR: texto propuesto, no venía en los insumos.
-  sinNinos: {
-    titulo: 'Celebración solo para adultos',
-    texto:
-      'Queremos mucho a sus hijos, pero esta vez hemos pensado una noche solo para adultos. Gracias por ayudarnos a que así sea y por venir a disfrutarla con nosotros.',
-  },
-
-  // Desde CRONOGRAMA.xlsx. Se dejaron fuera los hitos internos de organización:
-  // "Fotos de los novios", "Discursos entre platos", "Ramo y shot cam" y "Retirar regalos, torta y cotillón".
+  // Del parte. Ahí el bloque de las 22:30 dice "Cena" dos veces; se dejó como "Fiesta" (revisar con Jose).
   cronograma: [
-    { hora: '18:00', titulo: 'Llegada de invitados', detalle: 'Los esperamos para recibirlos.' },
-    { hora: '18:30', titulo: 'Ceremonia civil' },
-    { hora: '19:15', titulo: 'Cóctel de bienvenida' },
-    { hora: '20:45', titulo: 'Cena', detalle: 'Entrada de los novios y comienzo de la cena.' },
-    { hora: '22:30', titulo: 'Baile de los novios', detalle: 'Primer baile y baile con los papás.' },
-    { hora: '23:00', titulo: 'Fiesta' },
-    { hora: '01:00', titulo: 'Bajón' },
-    { hora: '03:00', titulo: 'Fin de la fiesta' },
+    { hora: '17:30', titulo: 'Citación invitados' },
+    { hora: '18:00', titulo: 'Ceremonia civil' },
+    { hora: '19:00', titulo: 'Cóctel' },
+    { hora: '20:45', titulo: 'Cena' },
+    { hora: '22:30', titulo: 'Fiesta' },
+    { hora: '03:00', titulo: 'Cierre' },
   ],
 
-  // Desde DRESS CODE.docx. El estilo "Formal", los títulos y los destacados resumen el texto original.
-  dressCode: {
-    estilo: 'Formal',
+  vestimenta: {
     intro: 'Queremos verlos increíbles y elegantes para esta ocasión tan especial.',
-    grupos: [
-      {
-        titulo: 'Ellas',
-        texto:
-          'Para las mujeres, la invitación es a lucir vestido largo. Les pedimos reservar el blanco exclusivamente para la novia.',
-        destacado: 'Vestido largo · blanco solo para la novia',
-      },
-      {
-        titulo: 'Ellos',
-        texto:
-          'Para los hombres, el accesorio indicado será la corbata. La humita o corbatín estará reservado únicamente para el novio, ¡queremos que sea el único en llevarla!',
-        destacado: 'Corbata · humita solo para el novio',
-      },
-    ],
-    abrigo:
-      'Además, en la noche puede refrescar, así que no olviden traer un abrigo para seguir celebrando cómodamente.',
-    cierre:
-      'Agradecemos mucho que nos ayuden a mantener la armonía y elegancia de esta celebración. 🤍',
+    mujeres:
+      'Para las mujeres, la invitación es a lucir vestido largo. Les pedimos reservar el blanco exclusivamente para la novia.',
+    hombres:
+      'Para los hombres, el accesorio indicado será la corbata. La humita o corbatín estará reservado únicamente para el novio, ¡queremos que sea el único en llevarla!',
+    cierre: 'Agradecemos mucho que nos ayuden a mantener la armonía y elegancia de esta celebración.',
+  },
+
+  importante: {
+    intro: 'Para que podamos disfrutar juntos de este día tan especial, queremos compartir algunos detalles:',
+    adultos: {
+      titulo: 'Una celebración solo para adultos',
+      texto: 'Hemos preparado esta celebración exclusivamente para adultos.',
+    },
+    acompanante: {
+      titulo: 'Sobre tu invitación',
+      texto: 'Te invitamos a revisar si tu invitación contempla un acompañante (+1), ya que los cupos son personalizados.',
+    },
+    estacionamiento: 'El lugar cuenta con estacionamientos disponibles para nuestros invitados.',
   },
 
   regalos: {
-    // Mismo espíritu que el texto de la lista en invitalo.cl.
-    mensaje:
-      'Lo más importante para nosotros es que nos acompañen. Si además quieren regalarnos algo, estamos soñando con nuestra luna de miel en Japón.',
+    intro: '¡Tu cariño es nuestro mejor regalo! Si deseas hacernos un regalo, hemos dispuesto dos alternativas:',
+    gracias: '¡Muchas gracias por acompañarnos y ser parte de este momento tan especial!',
     listaUrl: null, // PENDIENTE: link público de la lista en invitalo.cl (aparece al publicarla)
     // Publicado a propósito en la web para recibir transferencias.
     transferencia: {
@@ -196,7 +178,6 @@ export const wedding: WeddingConfig = {
     },
   },
 
-  // Desde DRESS CODE.docx.
   invitacion: {
     sinAcompanante:
       'Hemos preparado cada detalle pensando en quiénes nos acompañarán, por eso esta invitación es personal y no incluye acompañante.',
@@ -204,48 +185,33 @@ export const wedding: WeddingConfig = {
       'Hemos reservado dos lugares especialmente para ti, por lo que esta invitación incluye un acompañante.',
   },
 
-  // Solo fotos definitivas. Las referencias (moodboard, tipografías, paleta) quedan en REF/ y TIPOGRAFIA/,
-  // fuera de public/, y nunca se publican. `npm run build` lo comprueba (scripts/check-public-images.mjs).
   imagenes: {
-    ilustracion: {
-      src: `${BASE}images/ilustracion-novios-acuarela.jpg`,
-      alt: 'Ilustración en acuarela de Jose y Felipe dándose un beso, vestidos de novios, junto a sus dos perritos',
-    },
-    cascada: {
-      src: `${BASE}images/novios-cascada.jpg`,
-      alt: 'Jose y Felipe frente a una cascada entre rocas',
-    },
-    conPerrito: {
-      src: `${BASE}images/novios-con-perrito.jpg`,
-      alt: 'Jose y Felipe sonriendo junto a su perrito negro',
-    },
-    mirador: {
-      src: `${BASE}images/novios-mirador-bosque.jpg`,
-      alt: 'Jose y Felipe en un mirador rodeados de árboles',
-    },
-    lagoVolcan: {
-      src: `${BASE}images/novios-lago-volcan.jpg`,
-      alt: 'Jose y Felipe al atardecer frente a un lago con un volcán nevado de fondo',
-    },
+    ilustracion: img(
+      'ilustracion-novios-acuarela.jpg',
+      'Ilustración en acuarela de Josefina y Felipe dándose un beso, vestidos de novios, junto a sus dos perritos',
+    ),
+    lugar: img('lugar-pradera.jpg', 'Pintura de una pareja de novios corriendo por una pradera verde'),
+    cronograma: img('cronograma-rio.jpg', 'Pintura impresionista de un río con sauces y bruma'),
+    vestimentaFondo: img('vestimenta-fondo.jpg', ''),
+    vestimentaNovia: img('vestimenta-novia.jpg', 'Acuarela de una novia de vestido blanco con un ramo'),
+    vestimentaNovio: img('vestimenta-novio.jpg', 'Acuarela de un novio de traje oscuro y humita'),
+    vestimentaFlores: img('vestimenta-flores.jpg', ''),
+    regalos: img('regalos-paisaje.jpg', 'Pintura de un perrito negro sentado en el pasto junto a una laguna'),
+    importante: img('importante-atardecer.jpg', ''),
+    cierre: img('cierre-flores.jpg', ''),
   },
 }
 
 /** Lista legible de los datos que aún faltan. Se muestra solo en modo desarrollo. */
 export function pendingFields(config: WeddingConfig = wedding): string[] {
   const pending: string[] = []
-  if (!config.lugar.nombre) pending.push('lugar.nombre')
-  if (!config.lugar.direccion) pending.push('lugar.direccion')
-  if (!config.lugar.comuna) pending.push('lugar.comuna')
-  if (!config.lugar.mapsUrl) pending.push('lugar.mapsUrl')
   if (!config.rsvp.apiUrl) pending.push('rsvp.apiUrl (confirmaciones en modo demo: usa ?i=DEMO)')
-  if (!config.regalos.transferencia && !config.regalos.listaUrl) {
-    pending.push('regalos.transferencia o regalos.listaUrl')
-  }
+  if (!config.regalos.listaUrl) pending.push('regalos.listaUrl (link de invitalo.cl)')
   return pending
 }
 
-/** "Jose & Felipe" */
-export const coupleNames = `${wedding.pareja.novia} & ${wedding.pareja.novio}`
+/** "Josefina y Felipe" */
+export const coupleNames = `${wedding.pareja.novia} y ${wedding.pareja.novio}`
 
 /** "sábado 6 de marzo de 2027" */
 export const longDate = new Intl.DateTimeFormat('es-CL', {
@@ -268,10 +234,5 @@ export const numericDate = new Intl.DateTimeFormat('es-CL', {
   .format(new Date(wedding.fecha.iso))
   .replace(/[-/]/g, '.')
 
-/** "18:00" */
-export const startTime = new Intl.DateTimeFormat('es-CL', {
-  hour: '2-digit',
-  minute: '2-digit',
-  hour12: false,
-  timeZone: wedding.fecha.zonaHoraria,
-}).format(new Date(wedding.fecha.iso))
+/** ["06", "03", "2027"] */
+export const dateParts = numericDate.split('.')

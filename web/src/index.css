@@ -1,40 +1,39 @@
 @import 'tailwindcss';
 
 /*
- * Variables de estilo de la web.
- *
- * Paleta: REF/paleta-colores.jpg (códigos tal como aparecen en la imagen).
- * Ambiente: acuarela suave y botánica (REF/cuadro*.jpg) e ilustración de línea verde (REF/ref-inv*.jpg).
- *
- * Tipografías: TIPOGRAFIA/1.jpg, 2.jpg y 3.jpg muestran Romie y Orpheus (serif de alto contraste)
- * con Acumin, Proxima Nova e Inter (sans limpia). Romie, Orpheus, Acumin y Proxima Nova son de pago,
- * así que se usan equivalentes libres:
- *   --font-display  Cormorant Garamond  →  en lugar de Orpheus / Romie (títulos, nombres)
- *   --font-sans     Inter               →  la misma de la referencia 2; reemplaza a Acumin / Proxima Nova
- * Si compran las licencias, basta con cambiar estas dos variables.
- *
- * Contraste sobre crema: dark-green y dark-pink sirven para cualquier texto.
- * medium-green y dark-blue solo para títulos grandes o adornos (contraste ~3:1).
+ * Estilo tomado del parte "Josefina y Felipe.pdf":
+ *   - Títulos en mayúsculas romanas (Cinzel), "Save the Date" en caligrafía (Great Vibes),
+ *     textos en sans limpia (Inter).
+ *   - Rosado frambuesa para nombres y títulos, verde bosque para fechas y titulares, papel crema de fondo.
+ * Los nombres de color antiguos (dark-green, dark-pink, cream…) se mantienen para que los componentes
+ * de confirmación hereden la paleta nueva sin cambios.
  */
 
 @theme {
+  --color-rose: #b8325e;
+  --color-forest: #135c14;
+  --color-paper: #fbf7ef;
+  --color-sage: #e6eadb;
+
   --color-light-blue: #cfdde8;
   --color-dark-blue: #7d909f;
   --color-light-green: #adb778;
   --color-yellow-green: #d2c156;
-  --color-medium-green: #7e8256;
-  --color-dark-green: #0d2b0f;
-  --color-cream: #fbf6e3;
-  --color-light-pink: #f0c6c0;
-  --color-dark-pink: #943f48;
+  --color-medium-green: #6f7f52;
+  --color-dark-green: #1c3a1c;
+  --color-cream: #fbf7ef;
+  --color-light-pink: #f3d3d9;
+  --color-dark-pink: #b8325e;
 
-  --font-display: 'Cormorant Garamond', 'Cormorant', Georgia, 'Times New Roman', serif;
+  --font-title: 'Cinzel', 'Trajan Pro', Georgia, serif;
+  --font-display: 'Cinzel', 'Trajan Pro', Georgia, serif;
+  --font-script: 'Great Vibes', 'Allura', cursive;
   --font-sans: 'Inter Variable', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
 }
 
 @layer base {
   html {
-    scroll-padding-top: 4.5rem;
+    scroll-padding-top: 3.5rem;
   }
 
   @media (prefers-reduced-motion: no-preference) {
@@ -44,7 +43,7 @@
   }
 
   body {
-    @apply bg-cream font-sans font-light text-dark-green antialiased;
+    @apply bg-sage font-sans text-dark-green antialiased;
   }
 
   ::selection {
@@ -56,11 +55,24 @@
   @apply font-sans text-xs font-medium tracking-[0.3em] uppercase;
 }
 
-/*
- * Funde los bordes de la ilustración con el fondo. Se usa junto a mix-blend-darken:
- * el papel de la acuarela es apenas más claro que el crema, así que "darken" lo hace desaparecer
- * y solo quedan los trazos.
- */
+/* Cada sección es una "hoja" del parte: proporción A4 como mínimo, puede crecer si el contenido lo pide. */
+@utility hoja {
+  position: relative;
+  overflow: hidden;
+  min-height: calc(min(100vw, 36rem) * 1.413);
+}
+
+/* Texto claro sobre pinturas: sombra suave para que se lea sin tapar la imagen. */
+@utility sobre-pintura {
+  text-shadow: 0 1px 12px rgb(0 0 0 / 0.35);
+}
+
+/* Funde los bordes de la acuarela con el papel (junto a mix-blend-darken). */
 @utility fade-edges {
   mask-image: radial-gradient(ellipse 58% 56% at 50% 50%, #000 70%, transparent 100%);
+}
+
+@utility vertical {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
 }

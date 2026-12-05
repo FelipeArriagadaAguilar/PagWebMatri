@@ -381,6 +381,109 @@ function buscarInvitacionFila(code) {
   return null;
 }
 
+/* ---------- Reconfirmación por WhatsApp (unas semanas antes del matrimonio) ---------- */
+
+var COLS_RECONF = ['RECONFIRMACIÓN', 'WHATSAPP RECONF.', 'RECONF. ENVIADA'];
+
+/** Datos que usa el mensaje de reconfirmación, en CONFIG (filas 5 a 8). Solo escribe los que faltan. */
+function configurarDatosReconfirmacion() {
+  var cfg = SpreadsheetApp.getActive().getSheetByName('CONFIG');
+  var filas = [
+    ['LINK UBICACIÓN', 'https://www.google.com/maps/search/?api=1&query=Catamapu+Centro+de+Eventos+Av.+Lonqu%C3%A9n+Sur+18960+Talagante', 'Google Maps de Catamapu (va en la reconfirmación).'],
+    ['LINK LISTA DE REGALOS', '', 'Link público de invitalo.cl. Si está vacío, la reconfirmación no menciona la lista.'],
+    ['DATOS TRANSFERENCIA', 'Felipe Arriagada\n19.113.194-0\nBanco de Chile\nCuenta Corriente\n00-405-06675-09\nfelipe.arriagada.28@gmail.com', 'Datos que se copian tal cual en la reconfirmación.'],
+    ['FECHA (TEXTO)', 'sábado 6 de marzo', 'Cómo se nombra la fecha en los mensajes.'],
+  ];
+  filas.forEach(function (f, i) {
+    var fila = 5 + i;
+    if (String(cfg.getRange(fila, 1).getValue()).trim() !== f[0]) cfg.getRange(fila, 1, 1, 3).setValues([f]);
+  });
+  // Formato texto: si no, Sheets convierte "12 de febrero" o "sábado 6 de marzo" en una fecha de este año.
+  cfg.getRange('B3').setNumberFormat('@').setValue('12 de febrero');
+  cfg.getRange('B8').setNumberFormat('@').setValue('sábado 6 de marzo');
+}
+
+/**
+ * Las fórmulas se escriben con comas; si la planilla usa punto y coma (configuración regional de Chile),
+ * se convierten las comas que están fuera de los textos entre comillas.
+ */
+function formulaLocal(f) {
+  if (formulaLocal.pyc === undefined) {
+    var celda = SpreadsheetApp.getActive().getSheetByName('CONFIG').getRange('Z1');
+    celda.setFormula('=IF(TRUE,1,0)');
+    SpreadsheetApp.flush();
+    formulaLocal.pyc = celda.getDisplayValue() !== '1';
+    celda.clearContent();
+  }
+  if (!formulaLocal.pyc) return f;
+  var out = '', enTexto = false;
+  for (var i = 0; i < f.length; i++) {
+    var ch = f.charAt(i);
+    if (ch === '"') enTexto = !enTexto;
+    out += !enTexto && ch === ',' ? ';' : ch;
+  }
+  return out;
+}
+
+/** Agrega (o refresca) las columnas de reconfirmación al final de INVITACIONES. Se puede correr varias veces. */
+function agregarReconfirmacion() {
+  configurarDatosReconfirmacion();
+  var t = leerHoja(HOJA_INVITACIONES);
+  var hoja = t.hoja;
+  var ultimaCol = hoja.getLastColumn();
+  COLS_RECONF.forEach(function (c) {
+    if (t.enc[c] === undefined) {
+      ultimaCol++;
+      hoja.getRange(1, ultimaCol).setValue(c).setFontWeight('bold').setBackground('#0d2b0f').setFontColor('#fbf6e3');
+      t.enc[c] = ultimaCol - 1;
+    }
+  });
+  var n = Math.max(hoja.getMaxRows() - 1, 1);
+  var L = function (col) { return colLetra(t.enc[col] + 1); };
+  var formulasMsg = [], formulasWa = [];
+  for (var r = 2; r <= n + 1; r++) {
+    formulasMsg.push([formulaLocal(formulaReconfirmacion(r, L))]);
+    formulasWa.push([formulaLocal('=IF(' + L('RECONFIRMACIÓN') + r + '="","",HYPERLINK("https://wa.me/"&SUBSTITUTE(SUBSTITUTE(' +
+      L('TELÉFONO') + r + ',"+","")," ","")&"?text="&ENCODEURL(' + L('RECONFIRMACIÓN') + r + '),"Reconfirmar ↗"))')]);
+  }
+  hoja.getRange(2, t.enc['RECONFIRMACIÓN'] + 1, n, 1).setFormulas(formulasMsg).setWrap(false);
+  hoja.getRange(2, t.enc['WHATSAPP RECONF.'] + 1, n, 1).setFormulas(formulasWa);
+  var regla = SpreadsheetApp.newDataValidation().requireValueInList(['NO', 'SI'], true).build();
+  hoja.getRange(2, t.enc['RECONF. ENVIADA'] + 1, n, 1).setDataValidation(regla);
+  hoja.setColumnWidth(t.enc['RECONFIRMACIÓN'] + 1, 260);
+  avisar('Listo: columnas de reconfirmación en INVITACIONES (aparece solo para quienes confirmaron que asisten).');
+}
+
+/** Mensaje de reconfirmación: solo si la invitación tiene al menos una persona que confirmó que asiste. */
+function formulaReconfirmacion(r, L) {
+  var saludo = L('SALUDO') + r, link = L('LINK') + r, asisten = L('ASISTEN') + r;
+  var pl = 'N(' + asisten + ')>1';
+  var tx = function (plural, singular) { return 'IF(' + pl + ',"' + plural + '","' + singular + '")'; };
+  return '=IF(OR(' + L('CODIGO') + r + '="",N(' + asisten + ')<1),"",' +
+    '"¡Hola "&' + saludo + '&"! 😁"&CHAR(10)&CHAR(10)&' +
+    '"Ya queda muy poco para nuestro matrimonio y estamos terminando de organizar los últimos detalles. Queríamos reconfirmar "&' +
+    tx('su', 'tu') + '&" asistencia para este "&CONFIG!$B$8&" 💍✨"&CHAR(10)&CHAR(10)&' +
+    '"Si por algún motivo cambiaron "&' + tx('sus planes, les', 'tus planes, te') + '&" agradeceríamos que nos "&' +
+    tx('avisaran', 'avisaras') + '&" a la brevedad."&CHAR(10)&CHAR(10)&' +
+    '"En caso de que no "&' + tx('hayan', 'hayas') + '&" podido abrir los links de la invitación, "&' + tx('se', 'te') +
+    '&" los dejamos nuevamente a continuación:"&CHAR(10)&CHAR(10)&' +
+    '"💌 Invitación: "&' + link + '&CHAR(10)&' +
+    '"📍 Ubicación Catamapu: "&CONFIG!$B$5&CHAR(10)&CHAR(10)&' +
+    tx('Su', 'Tu') + '&" asistencia es lo más importante para nosotros. Si además "&' + tx('desean', 'deseas') +
+    '&" hacernos un regalo, "&' + tx('les', 'te') + '&" dejamos estas opciones:"&CHAR(10)&CHAR(10)&' +
+    'IF(CONFIG!$B$6="","","🎁 Lista de regalos: "&CONFIG!$B$6&CHAR(10)&CHAR(10))&' +
+    '"Algunos nos han pedido los datos para realizar una transferencia directa. "&' + tx('Se', 'Te') +
+    '&" los compartimos si así lo "&' + tx('prefieren', 'prefieres') + '&":"&CHAR(10)&CHAR(10)&' +
+    'CONFIG!$B$7&CHAR(10)&CHAR(10)&' +
+    '"¡Estamos muy felices de poder celebrar este día "&' + tx('con ustedes', 'contigo') + '&"! ⭐️"&CHAR(10)&CONFIG!$B$4)';
+}
+
+function colLetra(n) {
+  var s = '';
+  while (n > 0) { var m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = Math.floor((n - 1) / 26); }
+  return s;
+}
+
 /** Deja en CONFIG la dirección pública de la web (de ahí salen los links de INVITACIONES). */
 function configurarLinkWeb() {
   SpreadsheetApp.getActive().getSheetByName('CONFIG').getRange('B2')
@@ -408,6 +511,10 @@ function escribirLeeme() {
     '• Para enviar: escriban el TELÉFONO (56912345678), hagan clic en "Enviar ↗" y cambien ENVIADA a SI.',
     '• No editen a mano CODIGO, SALUDO, INVITADOS, CUPOS ni las columnas celestes: se pisan al actualizar.',
     '• TELÉFONO, ENVIADA y NOTAS sí son de ustedes: no se pisan.',
+    '',
+    'RECONFIRMACIÓN — unas semanas antes del matrimonio',
+    '• La columna RECONFIRMACIÓN se llena sola solo para quienes confirmaron que asisten. Hagan clic en \"Reconfirmar ↗\" y marquen RECONF. ENVIADA = SI.',
+    '• El link de la lista de regalos, los datos de transferencia y la fecha salen de CONFIG (filas 5 a 8).',
     '',
     'RESPUESTAS y RESUMEN se llenan solos cuando los invitados confirman en la web.',
   ];
@@ -467,7 +574,7 @@ function escribirColumnas(hoja, datos, E, columnas) {
   });
   // Filas agregadas al final: copiar las fórmulas (LINK, MENSAJE, WHATSAPP) de la fila 2.
   if (datos.length > filasAntes) {
-    ['LINK', 'MENSAJE', 'WHATSAPP'].forEach(function (col) {
+    ['LINK', 'MENSAJE', 'WHATSAPP', 'RECONFIRMACIÓN', 'WHATSAPP RECONF.'].forEach(function (col) {
       if (E[col] === undefined) return;
       var origen = hoja.getRange(2, E[col] + 1);
       for (var r = filasAntes + 1; r <= datos.length; r++) origen.copyTo(hoja.getRange(r, E[col] + 1));
@@ -495,7 +602,7 @@ function saludoAutomatico(personas) {
   return nombres.slice(0, -1).join(', ') + ' y ' + nombres[nombres.length - 1];
 }
 
-/** Nombre comparable: sin tildes ni mayúsculas, pero conservando iniciales ("Frank Molina G." ≠ "Frank Molina"). */
+/** Nombre comparable: sin tildes ni mayúsculas, pero conservando iniciales ("Ana Pérez G." ≠ "Ana Pérez"). */
 function nombreNormal(s) {
   return String(s || '')
     .normalize('NFD').replace(/[̀-ͯ]/g, '')

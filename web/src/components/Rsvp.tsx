@@ -4,7 +4,7 @@ import { enviarRespuesta, type Invitacion, type Respuesta } from '../rsvp/api.ts
 import type { EstadoInvitacion } from '../rsvp/useInvitacion.ts'
 import { Section } from './Section.tsx'
 
-const card = 'mx-auto max-w-2xl rounded-3xl border border-medium-green/20 bg-white/50 px-6 py-10 sm:px-10'
+const card = 'mx-auto rounded-3xl border border-medium-green/20 bg-paper/90 px-5 py-8 shadow-[0_8px_30px_rgb(0_0_0/0.08)] backdrop-blur-sm sm:px-7'
 const primaryBtn =
   'rounded-full bg-dark-green px-8 py-3 text-xs font-medium tracking-[0.2em] text-cream uppercase transition-colors hover:bg-medium-green disabled:cursor-wait disabled:opacity-60'
 const inputCls =
@@ -24,7 +24,7 @@ export function esPlural(inv: Invitacion) {
 export function Rsvp({ state, onBuscar, onRespondida }: RsvpProps) {
   const plural = state.estado === 'lista' && esPlural(state.invitacion)
   return (
-    <Section id="confirmar" eyebrow={`Antes del ${wedding.rsvp.fechaLimite}`} title={plural ? '¿Nos acompañan?' : '¿Nos acompañas?'}>
+    <Section id="confirmar" fondo={wedding.imagenes.cierre} eyebrow={`Antes del ${wedding.rsvp.fechaLimite}`} title={plural ? '¿Nos acompañan?' : '¿Nos acompañas?'}>
       {state.estado === 'lista' ? (
         <RsvpInvitacion key={state.invitacion.codigo} invitacion={state.invitacion} onRespondida={onRespondida} />
       ) : (

@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import QRCode from 'qrcode'
 import { wedding, type BankTransfer } from '../config/wedding.ts'
-import { Section } from './Section.tsx'
 
 function filasTransferencia(data: BankTransfer): [string, string][] {
   return [
@@ -45,7 +44,7 @@ function Opcion({ numero, titulo }: { numero: number; titulo: string }) {
 /** Opción 1: la lista de experiencias en invitalo.cl. Sin link todavía, avisa que viene pronto. */
 function ListaCard({ url }: { url: string | null }) {
   return (
-    <div className="rounded-3xl border border-medium-green/20 bg-white/40 px-6 py-8 text-left sm:px-8">
+    <div className="rounded-3xl border border-paper/60 bg-paper/90 px-6 py-7 text-left shadow-[0_8px_30px_rgb(0_0_0/0.12)] backdrop-blur-sm sm:px-7">
       <Opcion numero={1} titulo="Lista de regalos" />
       <p className="mt-4 leading-relaxed text-dark-green/85">
         Armamos una lista de experiencias para nuestro viaje: ramen en Tokio, un ryokan en Hakone, el tren bala y
@@ -86,7 +85,7 @@ function TransferCard({ data }: { data: BankTransfer }) {
   }
 
   return (
-    <div className="rounded-3xl border border-medium-green/20 bg-white/40 px-6 py-8 text-left sm:px-8">
+    <div className="rounded-3xl border border-paper/60 bg-paper/90 px-6 py-7 text-left shadow-[0_8px_30px_rgb(0_0_0/0.12)] backdrop-blur-sm sm:px-7">
       <Opcion numero={2} titulo="Transferencia" />
       <p className="mt-4 leading-relaxed text-dark-green/85">Si prefieres, también puedes transferirnos directamente.</p>
       <dl className="mt-5 space-y-3">
@@ -119,28 +118,26 @@ function TransferCard({ data }: { data: BankTransfer }) {
   )
 }
 
+/** Hoja 5 · Regalos, sobre la pintura del perrito junto a la laguna. */
 export function Gifts() {
-  const { mensaje, listaUrl, transferencia } = wedding.regalos
-  const photo = wedding.imagenes.conPerrito
+  const { intro, gracias, listaUrl, transferencia } = wedding.regalos
+  const fondo = wedding.imagenes.regalos
   return (
-    <Section id="regalos" eyebrow="Con cariño" title="Lista de regalos">
-      <div className="grid items-start gap-12 md:grid-cols-[1fr_1.1fr] md:gap-16">
-        <img
-          src={photo.src}
-          alt={photo.alt}
-          loading="lazy"
-          className="mx-auto aspect-[4/5] w-full max-w-xs rounded-b-full object-cover object-[45%_50%] md:sticky md:top-24 md:order-2 md:max-w-sm"
-        />
-
-        <div className="mx-auto max-w-md text-center md:order-1">
-          <p className="font-display text-2xl leading-snug sm:text-3xl">{mensaje}</p>
-
-          <div className="mt-10 space-y-6">
-            <ListaCard url={listaUrl} />
-            {transferencia && <TransferCard data={transferencia} />}
-          </div>
+    <section id="regalos" aria-labelledby="regalos-title" className="hoja">
+      <img src={fondo.src} alt={fondo.alt} loading="lazy" className="absolute inset-0 h-full w-full object-cover object-bottom" />
+      <div className="relative px-5 pt-8 pb-[min(62vw,22rem)] sm:px-8">
+        <h2 id="regalos-title" className="text-right font-title text-5xl text-forest sm:text-6xl">
+          Regalos
+        </h2>
+        <p className="mt-5 text-[0.98rem] leading-relaxed text-forest">{intro}</p>
+        <div className="mt-6 space-y-5">
+          <ListaCard url={listaUrl} />
+          {transferencia && <TransferCard data={transferencia} />}
         </div>
+        <p className="mt-6 rounded-2xl bg-paper/80 px-5 py-4 text-center text-[0.98rem] leading-relaxed text-forest backdrop-blur-sm">
+          {gracias}
+        </p>
       </div>
-    </Section>
+    </section>
   )
 }

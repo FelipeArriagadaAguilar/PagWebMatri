@@ -25,3 +25,6 @@ Bahia	File:Rainbow Bridge, Tokyo 20201112.jpg	https://commons.wikimedia.org/wiki
 USJ	File:Universal Studios in Japan.jpg	https://commons.wikimedia.org/wiki/File:Universal_Studios_in_Japan.jpg
 Nara	File:Deer at Todaiji (2).jpg	https://commons.wikimedia.org/wiki/File:Deer_at_Todaiji_(2).jpg
 JRPass	File:Shinkansen N700 set Z8 Kyoto Station 161 (21161849181).jpg	https://commons.wikimedia.org/wiki/File:Shinkansen_N700_set_Z8_Kyoto_Station_161_(21161849181).jpg
+Himeji	File:Himeji Castle The Keep Towers.jpg	https://commons.wikimedia.org/wiki/File:Himeji_Castle_The_Keep_Towers.jpg
+Kenrokuen	File:20190705 Kenroku-en-5.jpg	https://commons.wikimedia.org/wiki/File:20190705_Kenroku-en-5.jpg
+Machiya	File:Facade of a dwelling with sudare, wooden balustrades and yellow lamp, Shinbashi-dori, Gion, Kyoto, Japan.jpg	https://commons.wikimedia.org/wiki/File:Facade_of_a_dwelling_with_sudare,_wooden_balustrades_and_yellow_lamp,_Shinbashi-dori,_Gion,_Kyoto,_Japan.jpg
