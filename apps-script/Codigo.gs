@@ -14,7 +14,7 @@
  *
  *   GET  ?code=ABC123   -> datos de esa invitación + su última respuesta
  *   GET  ?nombre=Antonia%20Fuentes -> lo mismo, buscando por nombre y apellido
- *   POST {code, personas:[{nombre, asiste}], dieta, mensaje}  (Content-Type text/plain)
+ *   POST {code, personas:[{nombre, asiste, dieta}], restriccion, mensaje}  (Content-Type text/plain)
  *
  * Las columnas se buscan por nombre de encabezado: se pueden mover sin romper nada,
  * pero no renombrar.
@@ -25,6 +25,8 @@ var HOJA_RESPUESTAS = 'RESPUESTAS';
 var HOJA_LISTA = 'LISTA';
 var ALFABETO = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 var QUITADA = 'QUITADA DE LA LISTA';
+var COL_RESTRICCION = 'RESTRICCIÓN ALIMENTARIA';      // RESPUESTAS: SI / NO por persona
+var COL_RESTRICCIONES = 'RESTRICCIONES ALIMENTARIAS';  // INVITACIONES: resumen "Ana: celíaca · Luis: vegetariano"
 var COLUMNAS_LISTA = ['NOMBRE COMPLETO', 'ACOMPAÑANTE', 'JUNTAR CON', 'SALUDO', 'LADO', 'GRUPO', 'RELACIÓN', 'NOTAS'];
 
 function onOpen() {
@@ -75,29 +77,54 @@ function doPost(e) {
       return json({ ok: false, error: 'La respuesta no coincide con la invitación. Recarga la página.' });
     }
 
-    var dieta = limpiar(body.dieta, 300);
     var mensaje = limpiar(body.mensaje, 1000);
     var ahora = new Date();
-    var filas = inv.personas.map(function (p, i) {
+    var personas = inv.personas.map(function (p, i) {
       var asiste = enviadas[i].asiste === true;
       var nombre = p.nombre;
       if (p.tipo === 'ACOMPAÑANTE') {
         nombre = limpiar(enviadas[i].nombre, 80) || p.nombre;
       }
-      return [ahora, code, inv.saludo, nombre, asiste ? 'SI' : 'NO', p.tipo, dieta, mensaje, 'SI'];
+      // Respuestas de antes del cambio traían una sola "dieta" para toda la invitación.
+      var dieta = asiste ? limpiar(enviadas[i].dieta !== undefined ? enviadas[i].dieta : body.dieta, 200) : '';
+      return { nombre: nombre, asiste: asiste, tipo: p.tipo, dieta: dieta };
     });
+    var restriccion = personas.some(function (p) { return p.dieta; });
 
     var hoja = SpreadsheetApp.getActive().getSheetByName(HOJA_RESPUESTAS);
+    asegurarColumna(hoja, COL_RESTRICCION);
     marcarAnterioresNoVigentes(hoja, code);
+    var enc = encabezados(hoja);
+    var filas = personas.map(function (p) {
+      var fila = enc.lista.map(function () { return ''; });
+      var poner = function (col, v) { if (enc.idx[col] !== undefined) fila[enc.idx[col]] = v; };
+      poner('FECHA', ahora);
+      poner('CODIGO', code);
+      poner('SALUDO', inv.saludo);
+      poner('PERSONA', p.nombre);
+      poner('ASISTE', p.asiste ? 'SI' : 'NO');
+      poner('TIPO', p.tipo);
+      poner(COL_RESTRICCION, p.asiste ? (p.dieta ? 'SI' : 'NO') : '');
+      poner('DIETA / ALERGIAS', p.dieta);
+      poner('MENSAJE PARA LOS NOVIOS', mensaje);
+      poner('VIGENTE', 'SI');
+      return fila;
+    });
     hoja.getRange(hoja.getLastRow() + 1, 1, filas.length, filas[0].length).setValues(filas);
 
-    var asisten = filas.filter(function (f) { return f[4] === 'SI'; }).length;
-    actualizarInvitacion(inv.fila, {
+    var asisten = personas.filter(function (p) { return p.asiste; }).length;
+    var hojaInv = SpreadsheetApp.getActive().getSheetByName(HOJA_INVITACIONES);
+    asegurarColumna(hojaInv, COL_RESTRICCIONES);
+    var valores = {
       'ESTADO': 'RESPONDIÓ',
       'ASISTEN': asisten,
-      'NO ASISTEN': filas.length - asisten,
+      'NO ASISTEN': personas.length - asisten,
       'ÚLTIMA RESPUESTA': ahora,
-    });
+    };
+    valores[COL_RESTRICCIONES] = restriccion
+      ? personas.filter(function (p) { return p.dieta; }).map(function (p) { return p.nombre + ': ' + p.dieta; }).join(' · ')
+      : (asisten ? 'NO' : '');
+    actualizarInvitacion(inv.fila, valores);
     return json({ ok: true, respuesta: ultimaRespuesta(code) });
   } finally {
     lock.releaseLock();
@@ -181,14 +208,43 @@ function ultimaRespuesta(code) {
   return {
     fecha: Utilities.formatDate(new Date(filas[0][e['FECHA']]), 'America/Santiago', 'dd/MM/yyyy HH:mm'),
     personas: filas.map(function (f) {
-      return { nombre: String(f[e['PERSONA']]), asiste: f[e['ASISTE']] === 'SI', tipo: String(f[e['TIPO']]) };
+      return {
+        nombre: String(f[e['PERSONA']]),
+        asiste: f[e['ASISTE']] === 'SI',
+        tipo: String(f[e['TIPO']]),
+        dieta: f[e['ASISTE']] === 'SI' ? String(f[e['DIETA / ALERGIAS']] || '') : '',
+      };
     }),
-    dieta: String(filas[0][e['DIETA / ALERGIAS']] || ''),
+    restriccion: filas.some(function (f) {
+      return f[e['ASISTE']] === 'SI' && (f[e[COL_RESTRICCION]] === 'SI' || String(f[e['DIETA / ALERGIAS']] || '') !== '');
+    }),
     mensaje: String(filas[0][e['MENSAJE PARA LOS NOVIOS']] || ''),
   };
 }
 
 /* ---------- Escritura ---------- */
+
+function encabezados(hoja) {
+  var lista = hoja.getRange(1, 1, 1, hoja.getLastColumn()).getValues()[0].map(function (h) { return String(h).trim(); });
+  var idx = {};
+  lista.forEach(function (h, i) { if (h) idx[h] = i; });
+  return { lista: lista, idx: idx };
+}
+
+/** Agrega la columna al final (con el estilo de los encabezados) si la hoja todavía no la tiene. */
+function asegurarColumna(hoja, nombre) {
+  if (encabezados(hoja).idx[nombre] !== undefined) return;
+  var col = hoja.getLastColumn() + 1;
+  if (col > hoja.getMaxColumns()) hoja.insertColumnAfter(hoja.getMaxColumns());
+  hoja.getRange(1, col).setValue(nombre).setFontWeight('bold').setBackground('#0d2b0f').setFontColor('#fbf6e3');
+}
+
+/** Crea de una vez las columnas de restricción alimentaria (también se crean solas con la primera respuesta). */
+function agregarColumnasDieta() {
+  var ss = SpreadsheetApp.getActive();
+  asegurarColumna(ss.getSheetByName(HOJA_RESPUESTAS), COL_RESTRICCION);
+  asegurarColumna(ss.getSheetByName(HOJA_INVITACIONES), COL_RESTRICCIONES);
+}
 
 function marcarAnterioresNoVigentes(hoja, code) {
   var datos = hoja.getDataRange().getValues();
@@ -398,8 +454,8 @@ function configurarDatosReconfirmacion() {
     var fila = 5 + i;
     if (String(cfg.getRange(fila, 1).getValue()).trim() !== f[0]) cfg.getRange(fila, 1, 1, 3).setValues([f]);
   });
-  // Formato texto: si no, Sheets convierte "12 de febrero" o "sábado 6 de marzo" en una fecha de este año.
-  cfg.getRange('B3').setNumberFormat('@').setValue('12 de febrero');
+  // Formato texto: si no, Sheets convierte "6 de febrero" o "sábado 6 de marzo" en una fecha de este año.
+  cfg.getRange('B3').setNumberFormat('@').setValue('6 de febrero');
   cfg.getRange('B8').setNumberFormat('@').setValue('sábado 6 de marzo');
 }
 
@@ -517,6 +573,8 @@ function escribirLeeme() {
     '• El link de la lista de regalos, los datos de transferencia y la fecha salen de CONFIG (filas 5 a 8).',
     '',
     'RESPUESTAS y RESUMEN se llenan solos cuando los invitados confirman en la web.',
+    '• Restricción alimentaria: en RESPUESTAS hay una fila por persona (RESTRICCIÓN ALIMENTARIA = SI/NO y el detalle en DIETA / ALERGIAS).',
+    '• En INVITACIONES, RESTRICCIONES ALIMENTARIAS resume cada invitación (ej. "Ana Pérez: celíaca"). NO = confirmaron sin restricciones.',
   ];
   hoja.getRange(1, 1, lineas.length, 1).setValues(lineas.map(function (l) { return [l]; }));
   hoja.getRange(1, 1).setFontWeight('bold').setFontSize(14);

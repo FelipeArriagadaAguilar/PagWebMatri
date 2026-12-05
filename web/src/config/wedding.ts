@@ -28,6 +28,7 @@ export interface Photo {
   alt: string
 }
 
+/** Los textos de vestimenta admiten **negritas** (entre dos asteriscos). */
 export interface WeddingConfig {
   sitio: {
     /** Dirección pública de la web, terminada en "/". Se usa para la imagen al compartir el link. */
@@ -109,7 +110,7 @@ export const wedding: WeddingConfig = {
     // URL pública por diseño (no es un secreto): ver apps-script/LEEME.md.
     apiUrl:
       'https://script.google.com/macros/s/AKfycbzeoHhVsstgB606n6vnjLD60J0b-3RA0BOJDgMlvm6GgDZn34tTh_bJ3Fs-BjWETwGs/exec',
-    fechaLimite: '12 de febrero de 2027',
+    fechaLimite: '6 de febrero de 2027',
     contacto: 'Escríbenos por WhatsApp a Jose o Feli',
   },
 
@@ -144,9 +145,9 @@ export const wedding: WeddingConfig = {
   vestimenta: {
     intro: 'Queremos verlos increíbles y elegantes para esta ocasión tan especial.',
     mujeres:
-      'Para las mujeres, la invitación es a lucir vestido largo. Les pedimos reservar el blanco exclusivamente para la novia.',
+      'Para las mujeres, la invitación es a lucir vestido largo. Les pedimos reservar **el blanco exclusivamente para la novia**.',
     hombres:
-      'Para los hombres, el accesorio indicado será la corbata. La humita o corbatín estará reservado únicamente para el novio, ¡queremos que sea el único en llevarla!',
+      'Para los hombres, el accesorio indicado será la corbata. **La humita o corbatín estará reservado únicamente para el novio**, ¡queremos que sea el único en llevarla!',
     cierre: 'Agradecemos mucho que nos ayuden a mantener la armonía y elegancia de esta celebración.',
   },
 

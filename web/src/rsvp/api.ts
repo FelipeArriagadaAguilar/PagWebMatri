@@ -9,8 +9,10 @@ export interface Persona {
 
 export interface Respuesta {
   fecha: string
-  personas: { nombre: string; asiste: boolean; tipo: string }[]
-  dieta: string
+  /** dieta: restricción o alergia de esa persona ('' si no tiene). */
+  personas: { nombre: string; asiste: boolean; tipo: string; dieta: string }[]
+  /** Si respondieron que alguien tiene una restricción alimentaria. */
+  restriccion: boolean
   mensaje: string
 }
 
@@ -24,8 +26,8 @@ export interface Invitacion {
 
 export interface EnvioRespuesta {
   code: string
-  personas: { nombre: string; asiste: boolean }[]
-  dieta: string
+  personas: { nombre: string; asiste: boolean; dieta: string }[]
+  restriccion: boolean
   mensaje: string
 }
 
@@ -138,7 +140,7 @@ const demo = (() => {
       const respuesta: Respuesta = {
         fecha: new Date().toLocaleString('es-CL', { dateStyle: 'short', timeStyle: 'short' }),
         personas: envio.personas.map((p, i) => ({ ...p, tipo: inv.personas[i].tipo })),
-        dieta: envio.dieta,
+        restriccion: envio.restriccion,
         mensaje: envio.mensaje,
       }
       respuestas[envio.code] = respuesta

@@ -3,6 +3,11 @@ import { Countdown } from './Countdown.tsx'
 import { Follaje } from './Follaje.tsx'
 import { Hojita } from './Section.tsx'
 
+/** "texto **negrita** texto" -> negritas en los trozos entre dos asteriscos. */
+function conNegritas(texto: string) {
+  return texto.split('**').map((t, i) => (i % 2 ? <strong key={i} className="font-semibold">{t}</strong> : t))
+}
+
 /** Fecha con hojitas entre las cifras: 06 ◊ 03 ◊ 2027. */
 function Fecha({ className = '' }: { className?: string }) {
   return (
@@ -179,10 +184,10 @@ export function Vestimenta() {
       </h2>
       <div className={`${texto} top-[12.2%] left-[3.8%] w-[45%]`}>
         <p>{v.intro}</p>
-        <p className="mt-[1.1em]">{v.mujeres}</p>
+        <p className="mt-[1.1em]">{conNegritas(v.mujeres)}</p>
       </div>
       <div className={`${texto} top-[60.5%] left-[43%] w-[52.5%] text-justify`}>
-        <p>{v.hombres}</p>
+        <p>{conNegritas(v.hombres)}</p>
         <p className="mt-[1.1em]">{v.cierre}</p>
       </div>
     </section>

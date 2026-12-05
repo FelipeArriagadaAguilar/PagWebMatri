@@ -87,20 +87,21 @@ function BuscarNombre({ state, onBuscar }: { state: EstadoInvitacion; onBuscar: 
 interface Fila {
   nombre: string
   asiste: boolean | null
+  dieta: string
 }
 
 function filasIniciales(inv: Invitacion): Fila[] {
   return inv.personas.map((p, i) => {
     const previa = inv.respuesta?.personas[i]
     const nombre = p.tipo === 'ACOMPAÑANTE' ? (previa && previa.nombre !== p.nombre ? previa.nombre : '') : p.nombre
-    return { nombre, asiste: previa ? previa.asiste : null }
+    return { nombre, asiste: previa ? previa.asiste : null, dieta: previa?.dieta ?? '' }
   })
 }
 
 function RsvpInvitacion({ invitacion, onRespondida }: { invitacion: Invitacion; onRespondida: (r: Respuesta) => void }) {
   const [editando, setEditando] = useState(!invitacion.respuesta)
   const [filas, setFilas] = useState<Fila[]>(() => filasIniciales(invitacion))
-  const [dieta, setDieta] = useState(invitacion.respuesta?.dieta ?? '')
+  const [restriccion, setRestriccion] = useState<boolean | null>(invitacion.respuesta ? invitacion.respuesta.restriccion : null)
   const [mensaje, setMensaje] = useState(invitacion.respuesta?.mensaje ?? '')
   const [enviando, setEnviando] = useState(false)
   const [error, setError] = useState('')
@@ -114,7 +115,13 @@ function RsvpInvitacion({ invitacion, onRespondida }: { invitacion: Invitacion; 
     setFilas((fs) => fs.map((f, j) => (j === i ? { ...f, ...cambio } : f)))
 
   const faltan = filas.filter((f) => f.asiste === null).length
-  const alguienAsiste = filas.some((f) => f.asiste)
+  const asistentes = filas.map((f, i) => ({ ...f, i })).filter((f) => f.asiste)
+  const alguienAsiste = asistentes.length > 0
+  const preguntaDieta = plural
+    ? '¿Alguno de ustedes tiene alguna restricción alimentaria o alergia?'
+    : asistentes.length > 1
+      ? '¿Tú o tu acompañante tienen alguna restricción alimentaria o alergia?'
+      : '¿Tienes alguna restricción alimentaria o alergia?'
 
   const submit = async (e: FormEvent) => {
     e.preventDefault()
@@ -122,16 +129,28 @@ function RsvpInvitacion({ invitacion, onRespondida }: { invitacion: Invitacion; 
       setError(faltan === 1 ? 'Falta indicar si asiste una persona.' : `Falta indicar si asisten ${faltan} personas.`)
       return
     }
+    if (alguienAsiste && restriccion === null) {
+      setError('Falta indicar si hay alguna restricción alimentaria.')
+      return
+    }
+    if (alguienAsiste && restriccion && !asistentes.some((f) => f.dieta.trim())) {
+      setError('Cuéntanos cuál es la restricción alimentaria (o marca «No»).')
+      return
+    }
     setError('')
     setEnviando(true)
+    const conRestriccion = alguienAsiste && restriccion === true
     try {
       const respuesta = await enviarRespuesta({
         code: invitacion.codigo,
         personas: filas.map((f, i) => ({
-          nombre: invitacion.personas[i].tipo === 'ACOMPAÑANTE' ? f.nombre.trim() : invitacion.personas[i].nombre,
+          nombre: invitacion.personas[i].tipo === 'ACOMPAÑANTE'
+              ? f.nombre.trim() || invitacion.personas[i].nombre
+              : invitacion.personas[i].nombre,
           asiste: f.asiste === true,
+          dieta: conRestriccion && f.asiste ? f.dieta.trim() : '',
         })),
-        dieta: alguienAsiste ? dieta : '',
+        restriccion: conRestriccion,
         mensaje,
       })
       onRespondida(respuesta)
@@ -193,19 +212,46 @@ function RsvpInvitacion({ invitacion, onRespondida }: { invitacion: Invitacion; 
       </ul>
 
       {alguienAsiste && (
-        <div className="mt-6">
-          <label htmlFor="dieta" className="text-sm font-medium">
-            ¿Alguna alergia o restricción alimentaria?
-          </label>
-          <input
-            id="dieta"
-            value={dieta}
-            onChange={(e) => setDieta(e.target.value)}
-            maxLength={300}
-            placeholder="Ej: vegetariana, celíaco, alergia al maní…"
-            className={`${inputCls} mt-1`}
-          />
-        </div>
+        <fieldset className="mt-6 rounded-2xl border border-medium-green/20 bg-cream/60 px-4 py-4 sm:px-5">
+          <legend className="sr-only">Restricción alimentaria</legend>
+          <p className="text-sm font-medium">{preguntaDieta}</p>
+          <div className="mt-3 grid grid-cols-2 gap-2" role="radiogroup">
+            <Opcion activa={restriccion === true} onClick={() => setRestriccion(true)}>
+              Sí
+            </Opcion>
+            <Opcion activa={restriccion === false} onClick={() => setRestriccion(false)}>
+              No
+            </Opcion>
+          </div>
+          {restriccion && (
+            <div className="mt-4 space-y-3">
+              <p className="text-sm text-dark-green/75">
+                {asistentes.length > 1
+                  ? 'Escribe la restricción de cada persona (deja en blanco a quien no tenga).'
+                  : 'Cuéntanos cuál es.'}
+              </p>
+              {asistentes.map((f) => {
+                const esAcomp = invitacion.personas[f.i].tipo === 'ACOMPAÑANTE'
+                const nombre = esAcomp ? f.nombre.trim() || 'Tu acompañante' : invitacion.personas[f.i].nombre
+                return (
+                  <div key={f.i}>
+                    <label htmlFor={`dieta-${f.i}`} className="text-sm text-dark-green/75">
+                      {nombre}
+                    </label>
+                    <input
+                      id={`dieta-${f.i}`}
+                      value={f.dieta}
+                      onChange={(e) => actualizar(f.i, { dieta: e.target.value })}
+                      maxLength={200}
+                      placeholder="Ej: vegetariana, celíaco, alergia al maní…"
+                      className={`${inputCls} mt-1`}
+                    />
+                  </div>
+                )
+              })}
+            </div>
+          )}
+        </fieldset>
       )}
 
       <div className="mt-6">
@@ -278,15 +324,20 @@ function Resumen({ respuesta, plural, onEditar }: { respuesta: Respuesta; plural
       <p className="mt-3 text-sm text-dark-green/70">Respuesta recibida el {respuesta.fecha}</p>
       <ul className="mx-auto mt-8 max-w-sm space-y-2 text-left">
         {respuesta.personas.map((p, i) => (
-          <li key={i} className="flex items-center justify-between gap-4 border-b border-medium-green/15 pb-2">
-            <span className="font-display text-xl">{p.nombre}</span>
-            <span className={`text-sm font-medium ${p.asiste ? 'text-dark-green' : 'text-dark-pink'}`}>
-              {p.asiste ? 'Asiste' : 'No podrá'}
-            </span>
+          <li key={i} className="border-b border-medium-green/15 pb-2">
+            <div className="flex items-center justify-between gap-4">
+              <span className="font-display text-xl">{p.nombre}</span>
+              <span className={`text-sm font-medium ${p.asiste ? 'text-dark-green' : 'text-dark-pink'}`}>
+                {p.asiste ? 'Asiste' : 'No podrá'}
+              </span>
+            </div>
+            {p.asiste && p.dieta && <p className="mt-0.5 text-sm text-dark-green/75">Alimentación: {p.dieta}</p>}
           </li>
         ))}
       </ul>
-      {respuesta.dieta && <p className="mt-5 text-sm text-dark-green/80">Alimentación: {respuesta.dieta}</p>}
+      {asisten.length > 0 && !respuesta.restriccion && (
+        <p className="mt-5 text-sm text-dark-green/70">Sin restricciones alimentarias.</p>
+      )}
       {asisten.length === 0 && (
         <p className="mx-auto mt-6 max-w-md text-dark-green/80">
           {plural ? 'Los vamos a extrañar.' : 'Te vamos a extrañar.'} Si cambian los planes, puedes actualizar tu

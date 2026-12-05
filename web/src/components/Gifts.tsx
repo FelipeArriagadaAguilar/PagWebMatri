@@ -33,6 +33,8 @@ function useQr(texto: string) {
   return src
 }
 
+const MOSTRAR_QR = false
+
 function Opcion({ numero, titulo }: { numero: number; titulo: string }) {
   return (
     <p className="eyebrow text-dark-pink">
@@ -47,7 +49,7 @@ function ListaCard({ url }: { url: string | null }) {
     <div className="rounded-3xl border border-paper/60 bg-paper/90 px-6 py-7 text-left shadow-[0_8px_30px_rgb(0_0_0/0.12)] backdrop-blur-sm sm:px-7">
       <Opcion numero={1} titulo="Lista de regalos" />
       <p className="mt-4 leading-relaxed text-dark-green/85">
-        Armamos una lista de experiencias para nuestro viaje: cócteles en Shibuya Sky, un ryokan en Hakone, el tren bala y
+        Armamos una lista de experiencias para nuestro viaje a Japón: cócteles en Shibuya Sky, un ryokan en Hakone, el tren bala y
         más. Elige la que más te guste y aporta en línea.
       </p>
       {url ? (
@@ -105,7 +107,8 @@ function TransferCard({ data }: { data: BankTransfer }) {
         {copied ? '¡Datos copiados!' : 'Copiar datos'}
       </button>
 
-      {qr && (
+      {/* QR oculto por ahora (deja ver al perrito de la pintura). Para mostrarlo: MOSTRAR_QR = true. */}
+      {MOSTRAR_QR && qr && (
         <div className="mt-6 hidden items-center gap-5 rounded-2xl border border-medium-green/15 bg-cream/70 p-4 sm:flex">
           <img src={qr} alt="Código QR con los datos de la transferencia" className="h-28 w-28 shrink-0" />
           <p className="text-sm leading-relaxed text-dark-green/80">
@@ -124,8 +127,15 @@ export function Gifts() {
   const fondo = wedding.imagenes.regalos
   return (
     <section id="regalos" aria-labelledby="regalos-title" className="hoja">
-      <img src={fondo.src} alt={fondo.alt} loading="lazy" className="absolute inset-0 h-full w-full object-cover object-bottom" />
-      <div className="relative px-5 pt-8 pb-[min(62vw,22rem)] sm:px-8">
+      {/* Cielo de la pintura detrás del texto, y la pintura entera abajo (a lo ancho) para que el perrito quede a la vista. */}
+      <img src={fondo.src} alt="" aria-hidden loading="lazy" className="absolute inset-0 h-full w-full object-cover object-top" />
+      <img
+        src={fondo.src}
+        alt={fondo.alt}
+        loading="lazy"
+        className="absolute inset-x-0 bottom-0 w-full [mask-image:linear-gradient(to_bottom,transparent,#000_30%)]"
+      />
+      <div className="relative px-5 pt-8 pb-[min(74vw,26.5rem)] sm:px-8">
         <h2 id="regalos-title" className="text-right font-title text-5xl text-forest sm:text-6xl">
           Regalos
         </h2>
