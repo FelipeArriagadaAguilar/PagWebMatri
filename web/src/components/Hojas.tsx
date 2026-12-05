@@ -239,19 +239,27 @@ export function Importante() {
   )
 }
 
-/** Hoja 7 · Nos vemos para celebrar. */
+/**
+ * Hoja 7 · Nos vemos para celebrar: réplica de la última página del parte (794 × 1123).
+ * Los textos van en un SVG con las mismas posiciones, tamaños y colores del PDF, así escalan juntos.
+ */
 export function Cierre() {
   const fondo = wedding.imagenes.cierre
+  const fecha = dateParts.join('. ')
   return (
-    <footer className="hoja">
+    <footer aria-label={`Nos vemos para celebrar, ${fecha}`} className="relative aspect-[794/1123] overflow-hidden">
       <img src={fondo.src} alt="" aria-hidden loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
-      <div className="relative flex min-h-[inherit] items-stretch justify-between px-4 py-6">
-        <p className="vertical self-start font-title text-5xl text-rose sm:text-6xl">Nos vemos</p>
-        <p className="self-center font-title text-2xl tracking-wider text-medium-green sm:text-3xl">
-          {dateParts.join('. ')}
-        </p>
-        <p className="vertical self-end font-title text-5xl text-forest sm:text-6xl">Para celebrar</p>
-      </div>
+      <svg viewBox="0 0 794 1123" aria-hidden className="absolute inset-0 h-full w-full font-title">
+        <text transform="translate(132.1 678.6) rotate(-90)" fontSize="108" fill="#b52f5f">
+          NOS VEMOS
+        </text>
+        <text x="208.5" y="583.3" fontSize="74.66" fill="#64715d" style={{ fontFamily: "'Cinzel Decorative', 'Cinzel', serif" }}>
+          {fecha}
+        </text>
+        <text transform="translate(760.6 1104) rotate(-90)" fontSize="108" fill="#075300">
+          PARA CELEBRAR
+        </text>
+      </svg>
     </footer>
   )
 }
