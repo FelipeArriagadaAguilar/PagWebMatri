@@ -46,6 +46,15 @@ FOTOS = {
     'Himeji': ('Himeji Castle', 2, 30, 1200),
     'Kenrokuen': ('Kenrokuen garden', 2, 30, 1200),
     'Machiya': ('Kyoto machiya', 2, 30, 1200),
+    # Regalos de $80.000 a $150.000 más elegantes (dic-2026)
+    'ShibuyaSky': ('Shibuya Sky observation deck', 4, 30, 1200),
+    'Jazz': ('jazz bar Tokyo', 0, 30, 1200),
+    'Sake': ('sake barrels', 2, 30, 1200),
+    'TeaRoom': ('Japanese tea ceremony room', 2, 30, 1200),
+    'Rickshaw': ('rickshaw Kyoto', 2, 30, 1200),
+    'Ostras': ('Miyajima oysters grilled', 0, 30, 1200),
+    'Whisky': ('Japanese whisky bar', 0, 30, 1200),
+    'Wagyu': ('wagyu yakiniku', 3, 30, 1200),
 }
 
 

@@ -47,7 +47,7 @@ function ListaCard({ url }: { url: string | null }) {
     <div className="rounded-3xl border border-paper/60 bg-paper/90 px-6 py-7 text-left shadow-[0_8px_30px_rgb(0_0_0/0.12)] backdrop-blur-sm sm:px-7">
       <Opcion numero={1} titulo="Lista de regalos" />
       <p className="mt-4 leading-relaxed text-dark-green/85">
-        Armamos una lista de experiencias para nuestro viaje: ramen en Tokio, un ryokan en Hakone, el tren bala y
+        Armamos una lista de experiencias para nuestro viaje: cócteles en Shibuya Sky, un ryokan en Hakone, el tren bala y
         más. Elige la que más te guste y aporta en línea.
       </p>
       {url ? (

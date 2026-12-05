@@ -28,3 +28,11 @@ JRPass	File:Shinkansen N700 set Z8 Kyoto Station 161 (21161849181).jpg	https://c
 Himeji	File:Himeji Castle The Keep Towers.jpg	https://commons.wikimedia.org/wiki/File:Himeji_Castle_The_Keep_Towers.jpg
 Kenrokuen	File:20190705 Kenroku-en-5.jpg	https://commons.wikimedia.org/wiki/File:20190705_Kenroku-en-5.jpg
 Machiya	File:Facade of a dwelling with sudare, wooden balustrades and yellow lamp, Shinbashi-dori, Gion, Kyoto, Japan.jpg	https://commons.wikimedia.org/wiki/File:Facade_of_a_dwelling_with_sudare,_wooden_balustrades_and_yellow_lamp,_Shinbashi-dori,_Gion,_Kyoto,_Japan.jpg
+ShibuyaSky	File:Shibuya Scramble Square - SHIBUYA SKY 10.jpg	https://commons.wikimedia.org/wiki/File:Shibuya_Scramble_Square_-_SHIBUYA_SKY_10.jpg
+Jazz	File:JZ Brat-SoundOfTokyo.jpg	https://commons.wikimedia.org/wiki/File:JZ_Brat-SoundOfTokyo.jpg
+Sake	File:Sake barrels, Kasuga Shrine, Nara - Apr 1, 2015.jpg	https://commons.wikimedia.org/wiki/File:Sake_barrels,_Kasuga_Shrine,_Nara_-_Apr_1,_2015.jpg
+TeaRoom	File:Japanese tea house - Toulouse - 2013-12-21.jpg	https://commons.wikimedia.org/wiki/File:Japanese_tea_house_-_Toulouse_-_2013-12-21.jpg
+Rickshaw	File:Rickshaw by soulfish in Kyoto.jpg	https://commons.wikimedia.org/wiki/File:Rickshaw_by_soulfish_in_Kyoto.jpg
+Ostras	File:Grilled oysters Food in Miyajima - DSC02189.JPG	https://commons.wikimedia.org/wiki/File:Grilled_oysters_Food_in_Miyajima_-_DSC02189.JPG
+Whisky	File:Kokura 20180101 213836.jpg	https://commons.wikimedia.org/wiki/File:Kokura_20180101_213836.jpg
+Wagyu	File:JP 日本 Japan 沖繩 OKINAWA 那霸 Naha 久茂地 Kumoji MK Building shop 和牛燒肉店 BBQ Motobu WAGYU Yakiniku Beef Restaurant lunch meal January 2025 R12S 25.jpg	https://commons.wikimedia.org/wiki/File:JP_%E6%97%A5%E6%9C%AC_Japan_%E6%B2%96%E7%B9%A9_OKINAWA_%E9%82%A3%E9%9C%B8_Naha_%E4%B9%85%E8%8C%82%E5%9C%B0_Kumoji_MK_Building_shop_%E5%92%8C%E7%89%9B%E7%87%92%E8%82%89%E5%BA%97_BBQ_Motobu_WAGYU_Yakiniku_Beef_Restaurant_lunch_meal_January_2025_R12S_25.jpg
