@@ -77,8 +77,11 @@ def armar(filas):
             personas.extend((a, False, m) for a in con_nombre)
         cupos_total += len(personas) + sum(1 for _, mas1, _ in personas if mas1)
         saludo = ''
-        if len(personas) >= 3 and miembros[0]['grupo']:
-            saludo = f'Familia {miembros[0]["grupo"]}'
+        if len(personas) >= 3:
+            # "Familia" + el apellido que más se repite entre los invitados (empate: el primero que aparece).
+            apellidos = [n.split()[-1] for n, _, _ in personas if len(n.split()) > 1]
+            if apellidos:
+                saludo = 'Familia ' + max(apellidos, key=lambda a: (apellidos.count(a), -apellidos.index(a)))
         for j, (nombre, mas1, m) in enumerate(personas):
             n = normal(nombre)
             if n in vistos:
