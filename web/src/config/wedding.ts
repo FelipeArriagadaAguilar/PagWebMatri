@@ -132,12 +132,12 @@ export const wedding: WeddingConfig = {
     mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Catamapu+Centro+de+Eventos+Av.+Lonqu%C3%A9n+Sur+18960+Talagante',
   },
 
-  // Del parte. Ahí el bloque de las 22:30 dice "Cena" dos veces; se dejó como "Fiesta" (revisar con Jose).
+  // Cronograma confirmado por los novios (dic-2026).
   cronograma: [
     { hora: '17:30', titulo: 'Citación invitados' },
-    { hora: '18:00', titulo: 'Ceremonia civil' },
+    { hora: '18:00', titulo: 'Ceremonia' },
     { hora: '19:00', titulo: 'Cóctel' },
-    { hora: '20:45', titulo: 'Cena' },
+    { hora: '20:00', titulo: 'Cena' },
     { hora: '22:30', titulo: 'Fiesta' },
     { hora: '03:00', titulo: 'Cierre' },
   ],

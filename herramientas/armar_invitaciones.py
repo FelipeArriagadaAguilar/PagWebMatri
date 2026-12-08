@@ -181,9 +181,9 @@ def write(rows, out):
             ws[f'{col("ASISTEN")}{r}'] = 0
             ws[f'{col("NO ASISTEN")}{r}'] = 0
         ws[f'{c_link}{r}'] = f'=IF({c_code}{r}="","",CONFIG!$B$2&"?i="&{c_code}{r})'
-        singular = (f'"¡Hola "&{c_sal}{r}&"! 💍 Nos casamos y nos encantaría que nos acompañes el sábado 6 de marzo de 2027 en Catamapu, Talagante. '
+        singular = (f'"¡Hola "&{c_sal}{r}&"! 💍 Estamos felices de contarte que nos casamos y nos encantaría que nos acompañes el sábado 6 de marzo de 2027 en Catamapu, Talagante. '
                     f'En este link está tu invitación personal con todos los detalles. Por favor confirma tu asistencia ahí antes del "&CONFIG!$B$3&" 🙌🏼 "&{c_link}{r}&"  Con cariño, "&CONFIG!$B$4')
-        plural = (f'"¡Hola "&{c_sal}{r}&"! 💍 Nos casamos y nos encantaría que nos acompañen el sábado 6 de marzo de 2027 en Catamapu, Talagante. '
+        plural = (f'"¡Hola "&{c_sal}{r}&"! 💍 Estamos felices de contarles que nos casamos y nos encantaría que nos acompañen el sábado 6 de marzo de 2027 en Catamapu, Talagante. '
                   f'En este link está su invitación personal con todos los detalles. Por favor confirmen su asistencia ahí antes del "&CONFIG!$B$3&" 🙌🏼 "&{c_link}{r}&"  Con cariño, "&CONFIG!$B$4')
         # "Ustedes" solo si INVITADOS nombra a más de una persona (separadas por "/").
         c_inv = col('INVITADOS')

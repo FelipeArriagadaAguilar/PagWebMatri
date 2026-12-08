@@ -55,6 +55,17 @@ FOTOS = {
     'Ostras': ('Miyajima oysters grilled', 0, 30, 1200),
     'Whisky': ('Japanese whisky bar', 0, 30, 1200),
     'Wagyu': ('wagyu yakiniku', 3, 30, 1200),
+    # Regalos ajustados a experiencias y tours reales (6-dic-2026)
+    'Hozugawa': ('Hozugawa river boat ride', 0, 30, 1200),
+    'Sannenzaka': ('Sannenzaka Kyoto', 0, 30, 1200),
+    'ClaseRamen': ('Japanese cooking class', 4, 30, 1200),
+    'BiciKioto': ('Kyoto bicycle', 10, 40, 1200),
+    'Karts': ('street kart Tokyo', 0, 30, 0),
+    'Ceramica': ('Japanese pottery workshop wheel', 0, 30, 1200),
+    'Kabuki': ('Kabuki-za theatre', 5, 40, 1200),
+    'Shirakawago': ('Shirakawa-go gassho', 2, 40, 1200),
+    'Koyasan': ('shojin ryori', 4, 40, 1000),
+    'Monos': ('Jigokudani snow monkey', 1, 40, 1200),
 }
 
 

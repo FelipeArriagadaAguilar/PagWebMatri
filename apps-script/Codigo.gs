@@ -441,6 +441,32 @@ function buscarInvitacionFila(code) {
   return null;
 }
 
+/* ---------- Mensaje de la invitación por WhatsApp ---------- */
+
+/** Reescribe la columna MENSAJE de INVITACIONES con el texto vigente. Se puede correr varias veces. */
+function actualizarMensajes() {
+  var t = leerHoja(HOJA_INVITACIONES);
+  var L = function (col) { return colLetra(t.enc[col] + 1); };
+  var n = Math.max(t.hoja.getMaxRows() - 1, 1);
+  var formulas = [];
+  for (var r = 2; r <= n + 1; r++) formulas.push([formulaLocal(formulaMensaje(r, L))]);
+  t.hoja.getRange(2, t.enc['MENSAJE'] + 1, n, 1).setFormulas(formulas);
+  avisar('Listo: MENSAJE actualizado en ' + n + ' filas.');
+}
+
+/** Tuteo si la invitación nombra a una persona; "ustedes" si INVITADOS tiene varias (separadas por "/"). */
+function formulaMensaje(r, L) {
+  var pl = 'ISNUMBER(SEARCH("/",' + L('INVITADOS') + r + '))';
+  var tx = function (plural, singular) { return '"&IF(' + pl + ',"' + plural + '","' + singular + '")&"'; };
+  return '=IF(' + L('CODIGO') + r + '="","",' +
+    '"¡Hola "&' + L('SALUDO') + r + '&"! 💍 Estamos felices de ' + tx('contarles', 'contarte') +
+    ' que nos casamos y nos encantaría que nos ' + tx('acompañen', 'acompañes') +
+    ' el sábado 6 de marzo de 2027 en Catamapu, Talagante. En este link está ' + tx('su', 'tu') +
+    ' invitación personal con todos los detalles. Por favor ' + tx('confirmen su', 'confirma tu') +
+    ' asistencia ahí antes del "&CONFIG!$B$3&" 🙌🏼"&CHAR(10)&CHAR(10)&' + L('LINK') + r +
+    '&CHAR(10)&CHAR(10)&"Con cariño, "&CONFIG!$B$4)';
+}
+
 /* ---------- Reconfirmación por WhatsApp (unas semanas antes del matrimonio) ---------- */
 
 var COLS_RECONF = ['RECONFIRMACIÓN', 'WHATSAPP RECONF.', 'RECONF. ENVIADA'];
@@ -558,7 +584,9 @@ function escribirLeeme() {
   var lineas = [
     'CÓMO SE USA ESTA PLANILLA',
     '',
-    'LISTA DE INVITADOS (hoja LISTA) — aquí se trabaja la lista',
+    'LISTA DE INVITADOS (hoja LISTA)',
+    '• La lista maestra está en "Organizacion Matrimonio 2.0" → INVITADOS: las filas con el mismo código en INVITACIÓN (ej. J1) comparten un link y ACOMPAÑANTE (NOMBRE) pone el nombre del +1.',
+    '• Cuando esa lista esté lista, se vuelca aquí en LISTA (herramientas/lista_desde_organizacion.py) y se usa el menú de abajo.',
     '• Una fila por persona. ACOMPAÑANTE = SI si puede traer a alguien sin nombre (+1).',
     '• Para que varias personas reciban UN solo link (pareja, familia), escriban el mismo texto en JUNTAR CON (ej. "Familia Luo").',
     '• SALUDO es opcional: si lo dejan vacío se arma solo ("Rosa y Julio"). Úsenlo para casos como "Familia Luo".',
@@ -582,7 +610,7 @@ function escribirLeeme() {
   ];
   hoja.getRange(1, 1, lineas.length, 1).setValues(lineas.map(function (l) { return [l]; }));
   hoja.getRange(1, 1).setFontWeight('bold').setFontSize(14);
-  [3, 10].forEach(function (r) { hoja.getRange(r, 1).setFontWeight('bold'); });
+  [3, 12].forEach(function (r) { hoja.getRange(r, 1).setFontWeight('bold'); });
   hoja.setColumnWidth(1, 900);
 }
 
