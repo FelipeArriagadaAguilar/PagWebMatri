@@ -1,9 +1,9 @@
 """
 Arma el contenido de la hoja LISTA de "Matrimonio - Confirmaciones" desde la hoja INVITADOS de
-"Organizacion Matrimonio 2.0.xlsx".
+"Organizacion Matrimonio 3.0.xlsx".
 
 Uso:
-    python herramientas/lista_desde_organizacion.py <Organizacion Matrimonio 2.0.xlsx> <salida.tsv>
+    python herramientas/lista_desde_organizacion.py <Organizacion Matrimonio 3.0.xlsx> <salida.tsv>
 
 En INVITADOS:
 - INVITACIÓN: las filas con el mismo código (J1, F7, P3...) comparten un solo link. Vacío = invitación propia.

@@ -1,9 +1,9 @@
 """
 Arma la planilla de confirmaciones (una fila por invitación/hogar) a partir de la hoja
-INVITADOS de "Organizacion Matrimonio 2.0.xlsx".
+INVITADOS de "Organizacion Matrimonio 3.0.xlsx".
 
 Uso:
-    python herramientas/armar_invitaciones.py <ruta Organizacion Matrimonio 2.0.xlsx> <salida.xlsx>
+    python herramientas/armar_invitaciones.py <ruta Organizacion Matrimonio 3.0.xlsx> <salida.xlsx>
 
 La agrupación por hogar está en grupos_invitados.json (por N° de fila de la hoja INVITADOS). Las filas
 que no aparecen ahí quedan como invitación propia. Una fila con 2 adultos = la persona + 1 acompañante.
