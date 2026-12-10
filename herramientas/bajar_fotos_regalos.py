@@ -66,6 +66,13 @@ FOTOS = {
     'Shirakawago': ('Shirakawa-go gassho', 2, 40, 1200),
     'Koyasan': ('shojin ryori', 4, 40, 1000),
     'Monos': ('Jigokudani snow monkey', 1, 40, 1200),
+    # Regalos de $120.000 y $130.000 a lo largo de la ruta (9-dic-2026)
+    'Asakusa': ('Asakusa Sensoji', 8, 40, 1200),
+    'PanDeOro': ('Kanazawa gold leaf', 1, 40, 1200),
+    'Hiroshima': ('Atomic Bomb Dome Hiroshima', 3, 40, 1200),
+    'Romancecar': ('Odakyu Romancecar', 11, 40, 1200),
+    'Hanami': ('Chidorigafuchi cherry blossoms', 9, 40, 1200),
+    'Pontocho': ('Pontocho Kyoto night', 8, 40, 1200),
 }
 
 
