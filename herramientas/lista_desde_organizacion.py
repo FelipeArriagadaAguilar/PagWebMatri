@@ -78,9 +78,15 @@ def armar(filas):
         cupos_total += len(personas) + sum(1 for _, mas1, _ in personas if mas1)
         saludo = ''
         if len(personas) >= 3:
-            # "Familia" + el apellido que más se repite entre los invitados (empate: el primero que aparece).
+            # Si toda la invitación tiene el mismo GRUPO y sus palabras son apellidos de los invitados (apellido compuesto),
+            # se usa ese grupo. Si no, "Familia" + el apellido que más se repite (empate: el primero que aparece).
+            grupos = {m['grupo'] for m in miembros}
+            palabras = {p.lower() for n, _, _ in personas for p in n.split()[1:]}
+            grupo = grupos.pop() if len(grupos) == 1 else ''
             apellidos = [n.split()[-1] for n, _, _ in personas if len(n.split()) > 1]
-            if apellidos:
+            if grupo and all(p.lower() in palabras for p in grupo.split()):
+                saludo = 'Familia ' + grupo
+            elif apellidos:
                 saludo = 'Familia ' + max(apellidos, key=lambda a: (apellidos.count(a), -apellidos.index(a)))
         for j, (nombre, mas1, m) in enumerate(personas):
             n = normal(nombre)
